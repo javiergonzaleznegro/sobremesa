@@ -1,5 +1,5 @@
 /* Sobremesa: primero internet, para tener siempre la última versión; si no hay red, la copia guardada. */
-const CACHE='sobremesa-v2.0';
+const CACHE='sobremesa-v2.1';
 const ARCHIVOS=['./','./index.html','./suelto.html','./manifest.webmanifest','./icono-180.png','./icono-192.png','./icono-512.png','./icono-512-entero.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARCHIVOS)).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sobremesa-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

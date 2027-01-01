@@ -6,12 +6,13 @@ const[,,n=6,np=0,fotos=0,sem=1,orden='sclqf']=process.argv,NN=+n,NP=+np,PORT=960
 let a=+sem*7919;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pick=v=>v[Math.floor(R()*v.length)];
 await new Promise(r=>server.listen(PORT,r));
 const U=`http://localhost:${PORT}/prueba.html`,errs=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const{b,c}=await nav({viewport:{width:1180,height:820},deviceScaleFactor:1});
+const{b,c}=await nav({viewport:process.env.VERTICAL?{width:800,height:1180}:{width:1180,height:820},deviceScaleFactor:1});
 const init=`window.__DB='http://localhost:${PORT}'`;
 const watch=(p,w)=>{p.on('pageerror',e=>errs.push(w+': '+e.message));p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/Failed to load resource|ERR_|vibrate/.test(m.text()))errs.push(w+' consola: '+m.text())})};
 await c.addInitScript(init);const T=await c.newPage();watch(T,'tablet');
-const phones=[];for(let i=0;i<NN-NP;i++){const x=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:1,hasTouch:true,isMobile:true});await letras(x);await x.addInitScript(init);const p=await x.newPage();watch(p,'móvil '+i);phones.push(p)}
-const foto=async(p,f)=>{if(+fotos){fs.mkdirSync('/tmp/fotos',{recursive:true});await p.screenshot({path:`/tmp/fotos/${f}.png`,fullPage:true})}};
+const phones=[];for(let i=0;i<NN-NP;i++){const x=await b.newContext({viewport:{width:process.env.LARGO?360:390,height:780},deviceScaleFactor:1,hasTouch:true,isMobile:true});await letras(x);await x.addInitScript(init);const p=await x.newPage();watch(p,'móvil '+i);phones.push(p)}
+const ancho=async(p,f)=>{const o=await p.evaluate(()=>{const W=document.documentElement.clientWidth,m=[...document.querySelectorAll('#app *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>W+1});return m.length?m.slice(0,2).map(e=>e.className+' '+e.textContent.slice(0,30)).join(' | '):''});if(o)errs.push('se sale: '+f+' '+o)};
+const foto=async(p,f)=>{await ancho(p,f);if(+fotos){fs.mkdirSync('/tmp/fotos',{recursive:true});await p.screenshot({path:`/tmp/fotos/${f}.png`,fullPage:true})}};
 const txt=p=>p.evaluate(()=>document.getElementById('app').innerText),has=(p,s)=>p.evaluate(s=>!!document.querySelector(s),s);
 const click=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;e.click();return true},s);
 const until=async(f,ms,what)=>{const t=Date.now();while(Date.now()-t<ms){if(await f())return true;await sleep(60)}errs.push('no llega: '+what+' | '+(await txt(T)).slice(0,160).replace(/\n/g,' / '));return false};
@@ -34,13 +35,13 @@ errs.push=function(x){console.log('  ✗',x);return Array.prototype.push.call(th
 const t0=Date.now(),log=(...x)=>console.log(((Date.now()-t0)/1000).toFixed(1)+'s',...x);
 await T.goto(U);await T.waitForSelector('[data-a="new"]');await foto(T,'t00_inicio');await click(T,'[data-a="new"]');await until(()=>has(T,'.code'),8000,'sala');
 const code=(await T.textContent('.code')).trim();log('sala',code);
-const NAMES=['Lola','Paco','','Maricarmen','Ñoño','','Ana','Luis','','Tere','Juan','Mar'];
-await Promise.all(phones.map(async(p,i)=>{await sleep(i*130);await p.goto(U+'#'+code);await p.waitForSelector('[data-a^="iam:"]',{timeout:9000});if(i==0)await foto(p,'m01_quien');if(NAMES[i])await p.fill('#nom',NAMES[i]);for(let k=0;k<12;k++){const ok=await p.evaluate(i=>{const v=[...document.querySelectorAll('[data-a^="iam:"]')].filter(e=>!e.disabled);if(!v.length)return false;v[i%v.length].click();return true},Math.floor(R()*12));await sleep(450);if(!(await has(p,'[data-a^="iam:"]')))break}}));
-await until(async()=>(await T.evaluate(()=>window.__S().M.in.length))==NN-NP,8000,'todos dentro');
+const NAMES=process.env.LARGO?['Maricarmen Luz','Wenceslao José','Mª Encarnación','Francisco Jav.','Guillermina M.','WWWWWWWWWWWWWW','Inmaculada Con','Bartolomé Luis','Purificación G','Hermenegildo X','Ana','Maximiliano Q.']:['Lola','Paco','','Maricarmen','Ñoño','','Ana','Luis','','Tere','Juan','Mar'];
+await Promise.all(phones.map(async(p,i)=>{await sleep(i*130);await p.goto(U+'#'+code);await p.waitForSelector('[data-a^="iam:"]',{timeout:9000});if(i==0)await foto(p,'m01_quien');if(NAMES[i])await p.fill('#nom',NAMES[i]);for(let k=0,bien=0;k<20&&bien<2;k++){const ok=await p.evaluate(i=>{const v=[...document.querySelectorAll('[data-a^="iam:"]')].filter(e=>!e.disabled);if(!v.length)return false;v[i%v.length].click();return true},Math.floor(R()*12));bien=ok?0:bien+1;await sleep(900)}}));
+await until(async()=>(await T.evaluate(()=>window.__S().M.in.length))==NN-NP,15000,'todos dentro');
 for(let k=0;k<NP;k++)await T.evaluate(()=>{const v=[...document.querySelectorAll('[data-a^="seat:"][aria-pressed="false"]')];v[v.length-1].click()});
 await sleep(300);await foto(T,'t01_sala');await foto(phones[0],'m02_dentro');
 await click(T,'[data-a="deal"]');await until(async()=>(await St()).s=='role',3000,'reparto');
-let shots=new Set;const shot=async(p,k)=>{if(+fotos&&!shots.has(k)){shots.add(k);await foto(p,k)}};
+let shots=new Set;const shot=async(p,k)=>{if(!shots.has(k)){shots.add(k);await foto(p,k)}};
 /* que cada móvil esté en la misma partida y que su bando sea el que dice la tablet */
 await sleep(500);
 const mp=await T.evaluate(()=>window.__S().M.p),idx=await Promise.all(phones.map(async p=>mp.indexOf(await p.evaluate(()=>window.__S().me.ci))));if(idx.includes(-1))errs.push('un móvil no está en la partida');
@@ -48,7 +49,7 @@ async function everyone(stop,ms,what){
  const t=Date.now();while(Date.now()-t<ms){
   if(await stop())return true;
   const s=await St();
-  await Promise.all(phones.map(async(p,i)=>{if(R()<.75){const w=await act(p,'m'+i);if(w&&+fotos){const inf=s.role[idx[i]];await sleep(30);await shot(p,`m_${s.id||s.s}_${s.s=='play'?s.r+'_'+s.st:''}_${inf?'inf':'casa'}_${w}`)}}}));
+  await Promise.all(phones.map(async(p,i)=>{if(R()<.75){const w=await act(p,'m'+i);if(w){const inf=s.role[idx[i]];await sleep(30);await shot(p,`m_${s.id||s.s}_${s.s=='play'?s.r+'_'+s.st:''}_${inf?'inf':'casa'}_${w}`)}}}));
   /* quien no tiene móvil contesta en la tablet */
   if(s.id=='l'&&s.st==1&&s.need&&!idx.includes(s.need[0])){await shot(T,'t_l_turno_sinmovil');await click(T,'[data-a="force"]')}
   const e=await T.evaluate(()=>{const x=document.querySelector('[data-a^="emb:"]');if(!x)return 0;x.click();return 1});

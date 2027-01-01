@@ -27,6 +27,9 @@
 <script>/*QR*/</script>
 <script>
 (()=>{'use strict';
+/* navegadores con unos años */
+for(const P of[Array.prototype,String.prototype])if(!P.at)P.at=function(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]};
+{const d=document.getElementById('menu');if(!d.showModal){d.style.display='none';d.showModal=()=>{d.open=true;d.style.cssText='display:block;position:fixed;inset:6vh 4vw auto;z-index:9;overflow:auto'};d.close=()=>{d.open=false;d.style.display='none';d.dispatchEvent(new Event('close'))}}}
 /*CODIGO*/
 boot();
 })();

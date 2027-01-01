@@ -4,7 +4,7 @@ Juegos de mesa con infiltrados para grupos de 3 a 12 personas: una tablet en el 
 
 **Para jugar:** https://javiergonzaleznegro.github.io/sobremesa/
 
-**Versión actual: 2.0**
+**Versión actual: 2.1**
 
 ## Cómo va
 
@@ -44,5 +44,6 @@ Después de tocar algo: subir `VERSION` en `partida.js`, `python3 fuente/build.p
 
 | Versión | Cambios |
 |---|---|
+| 2.1 | Santo y seña: los dibujos, más fiables en cualquier móvil. Las sospechas no delatan a quien señala. Botón de seguir siempre a mano. Se puede cambiar de nombre o personaje en la sala. Dos que eligen lo mismo a la vez ya no se quedan fuera. |
 | 2.0 | Partida en directo: una sola partida con los mismos bandos y puntos, saltando entre los cinco juegos. Votos, respuestas y dibujos desde el móvil. Explicaciones dentro de la app. |
 | 1.0 | Los cinco juegos sueltos, con códigos y sin conexión entre aparatos (`suelto.html`). |

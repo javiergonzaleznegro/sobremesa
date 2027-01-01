@@ -8,9 +8,10 @@ const el=g=>g.el+(g.t0?Date.now()-g.t0:0);
 const others=P=>all(P.C).filter(i=>i!=P.i);
 const bars=(M,v,on=[])=>{const m=Math.max(1,...v),o=all(M).filter(i=>v[i]).sort((a,b)=>v[b]-v[a]||a-b);return o.length?`<div class="bars">${o.map(i=>`<div class="${on.includes(i)?'on':''}">${tile(M,i)}<span><b>${nm(M,i)}</b><i style="width:${Math.round(100*v[i]/m)}%"></i></span><em>${v[i]}</em></div>`).join('')}</div>`:''};
 /* Sospechas: un toque por persona y ronda. Salen en la tablet según llegan, sin decir de quién son */
-const pollAsk=M=>{const g=M.g;g.mk=g.mk||Array(N(M)).fill(0);g.rk=Array(N(M)).fill(0);ask(all(M),true)};
-const pollEv=(M,i,v)=>{const g=M.g;if(v!=='-'&&g.mk[v]!=null){g.mk[v]++;g.rk[v]++}};
-const pollT=(M,t)=>`<h3>${t}</h3><p>Tocad en el móvil a quien os huela mal. Sale aquí al momento, sin decir quién lo ha tocado.</p>${bars(M,M.g.rk)}${prog(M,'han contestado')}`;
+const pollAsk=M=>{const g=M.g;g.mk=g.mk||Array(N(M)).fill(0);g.rk=Array(N(M)).fill(0);g.rv=g.rk;ask(all(M),true)};
+/* las barras se ponen al día de tres en tres, para que no se vea a quién acaba de señalar cada uno */
+const pollEv=(M,i,v)=>{const g=M.g;if(v!=='-'&&g.mk[v]!=null){g.mk[v]++;g.rk[v]++}if(Object.keys(M.ans).length%3==0||!miss(M).length)g.rv=g.rk.slice()};
+const pollT=(M,t)=>`<h3>${t}</h3><p>Tocad en el móvil a quien os huela mal. Sale aquí enseguida, sin decir quién lo ha tocado.</p>${bars(M,M.g.rv||M.g.rk)}${prog(M,'han contestado')}`;
 const pollP=(P,t)=>!need(P)?mira():P.sent!=null?mira('Apuntado','Ahora, a debatir.'):`<h2>${t}</h2><p class="big">Toca a una persona. Nadie sabrá que has sido tú.</p>${sus(P.C,{only:others(P),act:'p:send'})}${btn('p:send:-','A nadie en especial','alt')}`;
 const badgeS={badge:(M,i)=>mk(M.g.mk?.[i]),badgeT:'Los números rojos son las sospechas que se ha llevado cada uno en este juego.'};
 const visto=(P,b)=>btn('p:send:1',P.emb?'Ya está: ocultar':b);
@@ -49,7 +50,7 @@ G.s={name:'Santo y seña',corto:'Una contraseña. Los infiltrados la tienen casi
  table:M=>{const g=M.g,R=drvS(M)[g.r],F=FMT[R.f],hd=top(`Ronda ${g.r+1} de 3`);
   if(!g.st)return`${hd}<h1>${F.t}</h1><p class="big">${F.d}</p>${prog(M,F.v)}`;
   if(g.st==1)return`${hd}<h1>A la de tres</h1><p class="big">Todos a la vez: haced el gesto de vuestra contraseña y quedaos de estatua. Vale ajustar un segundo mirando a los demás.</p><button class="clock" data-a="pose:0"><time>3</time><span>Tocad cuando estéis listos</span></button>${btn('next','Hecho: a debatir','r')}`;
-  return`${hd}${gal(M,g.r)}<h1>¿Quién no la tenía?</h1><p class="big">Preguntaos, pero sin decir la contraseña.</p>${clock(60,'Tocad para debatir un minuto')}${pollT(M,'Sospechosos de esta ronda')}${btn('next',g.r<2?'Siguiente ronda':'Al tribunal','r')}`},
+  return`${hd}${gal(M,g.r)}<h1>¿Quién no la tenía?</h1><p class="big">Preguntaos, pero sin decir la contraseña.</p>${clock(60,'Tocad para debatir un minuto','clock','sm')}${pollT(M,'Sospechosos de esta ronda')}${btn('next',g.r<2?'Siguiente ronda':'Al tribunal','r')}`},
  phone:P=>{const g=P.C.g,R=drvS(P.C)[g.r],w=isInf(P)?R.fake:R.good,ver=`<p class="big">Tu contraseña</p><p class="quote">«${w}»</p><p class="sub">${isInf(P)?'Es la falsa. La buena se le parece.':'Es la buena.'}</p>`;
   if(!g.st){
    if(P.sent!=null)return P.L.open==2?`${ver}${btn('p:g:ver','Ocultar','alt')}`:`${mira('Hecho',R.f?'Cuando estén todos, salen en la tablet.':'Ahora, a la de tres, en la tablet.')}${btn('p:g:ver','Ver otra vez mi contraseña','alt')}`;
@@ -86,7 +87,7 @@ G.c={name:'El crimen de la sobremesa',corto:'Tres candados y un detalle para cad
  enter:M=>ask(all(M)),pub:g=>({id:'c',x:g.x,tr:g.tr,r:g.r,st:g.st}),
  table:M=>{const g=M.g,c=g.r,X=CAT[c],hd=top(`Candado ${c+1} de 3`)+locks(g);
   if(!g.st)return`${hd}<h1>${X.q}</h1><p class="big">Leed vuestro detalle en voz alta, tal cual. Empieza <b>${nN(M,g.first[c])}</b> y seguís hacia su derecha.</p>${keysC(c)}${prog(M,'lo han leído')}`;
-  if(g.st==1)return`${hd}<h1>¿Qué llave probáis?</h1><p class="big">${X.q} Debatid y votad en el móvil. Se prueba la más votada y solo hay un intento.</p>${keysC(c)}${clock(90,'Tocad si queréis poner tiempo')}${prog(M,'han votado')}`;
+  if(g.st==1)return`${hd}<h1>¿Qué llave probáis?</h1><p class="big">${X.q} Debatid y votad en el móvil. Se prueba la más votada y solo hay un intento.</p>${keysC(c)}${clock(90,'Tocad si queréis poner tiempo','clock','sm')}${prog(M,'han votado')}`;
   const ok=g.res[c];return`${hd}<p class="big">Probáis con ${low(opn(c,g.ans[c]))}…</p><p class="who verdict ${ok?'':'bad'}">${ok?'¡Clic! Abierto':'Bloqueado'}</p><div class="late"><p class="big">${ok?'Ganáis unas esposas para el tribunal.':`La buena era <b>${low(opn(c,g.tr[c]))}</b>. Este candado no da esposas.`}</p>${keysC(c,{v:g.kv[c],ok:g.tr[c],ko:ok?-1:g.ans[c]})}${pollT(M,`¿Quién leyó algo que no encaja con ${low(opn(c,g.tr[c]))}?`)}${btn('next',c<2?'Siguiente candado':'Al tribunal','r')}</div>`},
  phone:P=>{const g=P.C.g,c=g.r,X=CAT[c];
   if(!g.st){const D=drvC(P.C),inf=isInf(P),F=X.o[D.fk[c]];

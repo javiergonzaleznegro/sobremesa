@@ -98,6 +98,9 @@ dialog{border:0;border-radius:16px;padding:20px;width:min(94vw,560px);max-height
 body.blanco{background:#fff}
 body.off::before{content:"Sin conexión. Reintentando…";position:fixed;inset:auto 0 0 0;z-index:5;background:var(--red);color:#fff;text-align:center;font-weight:700;padding:8px}
 .quieto *{animation:none!important}
+.clock.sm{font-size:34px;padding:6px 18px;min-height:56px}
+/* el botón de seguir, siempre a mano aunque la pantalla sea larga */
+.wide [data-a="next"]{position:sticky;bottom:12px;z-index:3;box-shadow:0 0 0 8px var(--y)}.pant [data-a="next"]{position:static!important;box-shadow:none!important}
 .go.sm{min-height:52px;font-size:18px;margin:10px 0}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dos .go{margin:10px 0}
 .pasos{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));counter-reset:p}

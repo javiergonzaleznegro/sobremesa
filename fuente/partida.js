@@ -1,7 +1,7 @@
 /* ================= La partida =================
    Una sola partida para toda la tarde: mismos personajes, mismos bandos y puntos que se suman, saltando de un juego a otro.
    La tablet (mesa) lleva la partida en S.M y publica lo que tienen que pintar los móviles. El bando no viaja nunca: cada aparato lo calcula. */
-const VERSION='2.0';
+const VERSION='2.1';
 const app=document.getElementById('app'),menu=document.getElementById('menu');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const cap=s=>s[0].toUpperCase()+s.slice(1),low=s=>s[0].toLowerCase()+s.slice(1);
@@ -35,7 +35,7 @@ const btn=(a,t,c='')=>`<button class="go ${c}" data-a="${a}">${t}</button>`;
 const lnk=(a,t)=>`<button class="lnk" data-a="${a}">${t}</button>`;
 const top=(t,a='tmenu',b='Menú')=>`<div class="top"><b>${t}</b>${a?`<button class="lnk" data-a="${a}">${b}</button>`:''}</div>`;
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const clock=(s,txt,a='clock')=>`<button class="clock" data-a="${a}:${s}"><time>${mmss(s)}</time><span>${txt}</span></button>`;
+const clock=(s,txt,a='clock',c='')=>`<button class="clock ${c}" data-a="${a}:${s}"><time>${mmss(s)}</time><span>${txt}</span></button>`;
 const mk=(v,c='')=>v?`<i class="mk ${c}">${v}</i>`:'';
 const sus=(C,o={})=>`<div class="sus m">${(o.only||all(C)).map(i=>{const c=o.cls?.(i)||'',on=o.on?.includes(i);return`<${o.act?'button':'div'} ${o.act?`data-a="${o.act}:${i}" aria-pressed="${!!on}"`:''} class="${c}${on&&!o.act?' on':''}"${o.off?.(i)?' disabled':''}>${tile(C,i)}${two(C,i)}${o.badge?.(i)||''}</${o.act?'button':'div'}>`}).join('')}</div>`;
 const chips=(C,a,c='')=>`<div class="chips">${a.map(i=>`<span class="pj ${c}">${tile(C,i)}${nm(C,i)}</span>`).join('')}</div>`;
@@ -115,7 +115,7 @@ const T={
  menu:M=>`${top(M.hist.length?'¿Y ahora?':'¿Por dónde empezamos?')}<h2>Elegid ${M.hist.length?'el siguiente':'un'} juego</h2><div class="juegos">${GIDS.map(id=>{const g=G[id],ya=M.hist.filter(h=>h.g==id).length;return`<button data-a="pick:${id}">${g.post()}<span><b>${g.name}</b>${g.corto}<small>${g.dur}${ya?` · jugado${ya>1?` ${ya} veces`:''}`:''}</small></span></button>`}).join('')}</div>${board(M)}${M.hist.length?`<p class="big">Los puntos se van sumando en secreto: cada uno ve los suyos en el móvil.</p>${btn('fin','Final de la partida: se descubre todo','r')}${chap(M).length?btn('nuevos','Bandos nuevos, con los mismos puntos','alt'):''}`:''}`,
  start:M=>{const g=G[M.g.id];return`${top(g.name)}<div class="ini"><div class="poster">${g.post()}</div><div><h1>${g.name}</h1><p class="big">${g.tag}</p></div></div>${steps(g.pasos)}<div class="note dark"><b>Los infiltrados</b>${g.pubInf}</div>${g.modos?`<div class="dos">${g.modos.map((m,j)=>btn('begin:'+j,m,'r')).join('')}</div>`:btn('begin','¡A jugar!','r')}${btn('guia:'+M.g.id,'Explicádmelo paso a paso','alt')}${lnk('tomenu','Elegir otro')}`},
  play:M=>G[M.g.id].table(M),
- trib:M=>{const g=G[M.g.id],L=g.badge;return`${top('El tribunal')}<h1>¿A quién encerráis?</h1><p class="big">${g.antes||''} Debatid lo que haga falta y votad en el móvil: hasta ${num(M.mx).replace('uno','una')} ${M.mx==1?'persona':'personas'}. Se encierra a los más votados.</p>${L?`${sus(M,{badge:i=>L(M,i)})}<p class="sub">${g.badgeT}</p>`:''}${g.recap?.(M)||''}${prog(M,'han votado')}`},
+ trib:M=>{const g=G[M.g.id],L=g.badge;return`${top('El tribunal')}<h1>¿A quién encerráis?</h1><p class="big">${g.antes||''} Debatid lo que haga falta y votad en el móvil: hasta ${num(M.mx).replace('uno','una')} ${M.mx==1?'persona':'personas'}. Se encierra a los más votados.</p>${prog(M,'han votado')}${L?`${sus(M,{badge:i=>L(M,i)})}<p class="sub">${g.badgeT}</p>`:''}${g.recap?.(M)||''}`},
  cut:M=>{const h=M.hist.at(-1),n=h.arr.length,k=kOf(N(M)),full=h.c==k;return`${top(G[h.g].name+': el resultado')}${n?`<p class="big">Se ${n>1?'quedan':'queda'} dentro…</p>${chips(M,h.arr,'xl pop')}<p class="who verdict ${h.c?'':'bad'}">${h.c?(h.c==n&&n>1?`¡${n==2?'Los dos':'Los '+num(n)} eran infiltrados!`:h.c==1?(n==1?'¡Era infiltrado!':'Uno era infiltrado'):`${cap(num(h.c))} eran infiltrados`):n==1?'No era infiltrado':'Ninguno era infiltrado'}</p>${n>1&&h.c&&h.c<n?`<p class="big late">No os digo ${h.c>1?'quiénes':'quién'}: queda apuntado en la pizarra, y os servirá en los siguientes juegos.</p>`:''}`:`<p class="who">Nadie se queda dentro</p><p class="big">${h.g=='c'&&!M.vt?'No habéis abierto ningún candado: sin esposas no hay detenidos.':'No hubo votos suficientes o hubo empate. En la duda, fuera.'}</p>`}${M.vt?`<h3>Los votos</h3>${bars(M,M.vt,h.arr)||'<p>Nadie ha señalado a nadie.</p>'}`:''}${note('Los puntos ya están apuntados','Cada uno ve los suyos en el móvil. Quien se ha quedado dentro no suma en este juego. Y ahora, todos otra vez a la mesa.')}${full?`<p class="big">${k>1?'Habéis pillado a todos':'Lo habéis pillado'}, así que ya no hay secreto. Se reparten bandos nuevos y los puntos siguen.</p>${btn('repart','Repartir bandos nuevos','r')}${btn('fin','Final de la partida: ver los puntos','alt')}`:`${btn('tomenu','Elegir el siguiente juego','r')}${btn('fin','Final de la partida: se descubre todo','alt')}`}`},
  fin:M=>{const b=bads(M),f=M.fin,cl=M.clm,k=b.length,hd=top(M.re?'Bandos nuevos':'Final de la partida');
   if(f==0)return`${hd}<h1>¿Quiénes ${k>1?'eran':'era'}?</h1><p class="big">Última apuesta, en el móvil: señalad ${k>1?`a los ${num(k)} que creáis`:'a quien creáis'}. Cada acierto, ${num(BA)} puntos. Y el infiltrado que no esté entre los más señalados se lleva ${num(BI)}.</p>${board(M)}${prog(M,'han apostado')}${lnk('tomenu','Todavía no: otro juego')}`;
@@ -138,7 +138,7 @@ const ballot=(P,t,s,v,d)=>{const sel=P.L.sel||(P.L.sel=P.sent&&P.sent!='-'?Strin
  if(P.sent!=null&&!P.L.edit)return`${mira(d,P.sent=='-'?'A nadie.':cap(join(String(P.sent).split('.').map(i=>nm(P.C,+i))))+'.')}${btn('p:edit','Cambiarlo','alt')}`;
  return`<h2>${t}</h2><p class="big">${s}</p>${sus(P.C,{only:others(P),act:'p:tog',on:sel})}<div class="pie">${sel.length?btn('p:vote',`${v} ${join(sel.map(i=>v=='Votar'?aN(P.C,i):nN(P.C,i)))}`):btn('p:send:-','A nadie','alt')}</div>`};
 const PH={
- lobby:P=>mira('Estás dentro','Cuando estéis todos, lo decís en la tablet y te saldrá tu bando.'),
+ lobby:P=>`${mira('Estás dentro','Cuando estéis todos, lo decís en la tablet y te saldrá tu bando.')}${btn('p:cambia','Cambiar de nombre o de personaje','alt')}`,
  role:P=>P.sent!=null?mira('Guárdalo bien','En cuanto lo hayan visto todos, elegís juego en la tablet.'):P.L.open?`${card(P)}${btn('p:send:1','Ya lo he visto')}`:tapa('Aquí está tu bando para toda la partida.','Ver mi bando'),
  menu:P=>`${mira('Elegid juego','En la tablet.')}${P.C.h?pts1(P):''}`,
  start:P=>{const g=G[P.C.g.id];return`<p class="big">Ahora toca</p><h2>${g.name}</h2>${steps(g.pasos)}${P.L.open?note(isInf(P)?'Tu encargo':'Lo tuyo',isInf(P)?g.inf:g.bue):btn('p:open','Ver qué me toca a mí','alt')}`},
@@ -187,8 +187,13 @@ async function newRoom(b){
  listenT();go('mesa');
 }
 const listenT=()=>nopen(S.M.code,()=>{const M=MT();if(!M)return;if(Net.room===null||!Net.room?.v){/* alguien ha borrado la sala: se vuelve a poner */if(Net.room===null||!Net.room.t)nsend('',{t:{'.sv':'timestamp'},v:view(M)},M.code).catch(()=>{});return}if(Net.room.v!==view(M))lastV='';pub();onRoomT()});
-function listenP(code){nopen(code,()=>{if(Net.room)L.loaded=1;else L.loaded=1;
- if(S.scr=='tel'){const r=Net.room;if(r&&S.me){let C={};try{C=JSON.parse(r.v)}catch{}const e=r.j?.[S.me.ci];/* otro móvil se ha quedado con mi personaje */if(e&&!String(e).startsWith(dev()+'|')){L={err:`${CH[S.me.ci][0]} ya lo lleva otro móvil.`};S.scr='who'}else if(!e&&C.s=='lobby'){if(!Net.q.size){S.scr='who'}}}}
+/* si mi personaje sale a nombre de otro móvil, se espera un momento antes de rendirse: cuando dos eligen a la vez, lo primero que llega puede ser lo del otro */
+let duda=0;
+const mio=()=>{const e=Net.room?.j?.[S.me?.ci];return!e||String(e).startsWith(dev()+'|')};
+function listenP(code){nopen(code,()=>{L.loaded=1;
+ if(S.scr=='tel'&&Net.room&&S.me){let C={};try{C=JSON.parse(Net.room.v)}catch{}
+  if(!mio()){if(!duda)duda=setTimeout(()=>{duda=0;if(S.scr!='tel'||!S.me||mio()||Net.q.size)return;L={loaded:1,err:`${CH[S.me.ci][0]} ya lo lleva otro móvil.`};S.scr='who';save();draw()},900)}
+  else if(!Net.room.j?.[S.me.ci]&&C.s=='lobby'&&!Net.q.size){S.scr='who';save()}}
  draw(true)})}
 async function enter(code,er){
  code=(code||'').toUpperCase().replace(/[^A-Z]/g,'');const bad=t=>{const e=document.getElementById('err');if(e)e.textContent=t};
@@ -232,6 +237,7 @@ const A={
  iam(ci){const e=Net.room?.j?.[ci];const nom=(document.getElementById('nom')?.value??S.me?.name??'').replace(/[|]/g,'').trim().slice(0,14);let C={};try{C=JSON.parse(Net.room.v)}catch{}if(C.s=='lobby'){const old=S.me?.ci;if(old>=0&&old!=ci&&String(Net.room?.j?.[old]||'').startsWith(dev()+'|'))nput('j/'+old,null)}const name=C.s=='lobby'?nom:C.nm?.[ci]||'';S.me={code:Net.code,ci,name};if(!Net.room.j)Net.room.j={};Net.room.j[ci]=dev()+'|'+name;nput('j/'+ci,dev()+'|'+name);sound();go('tel')},
  /* lo que se toca en un móvil (o en la tablet, para quien no tiene) */
  p(w,...a){const P=me();if(!P)return;
+  if(w=='cambia'){S.scr='who';L={loaded:1};save();return draw()}
   if(w=='open')L.open=1;else if(w=='bando'){L.bando=!L.bando}else if(w=='edit'){L.edit=1;L.sel=null}
   else if(w=='tog'){const s=L.sel||(L.sel=[]),j=s.indexOf(a[0]),mx=P.C.s!='play'?P.C.mx:G[P.C.g.id].mx?.(P.C)??1;if(j>=0)s.splice(j,1);else{if(s.length>=mx){if(mx>1)return;s.pop()}s.push(a[0])}}
   else if(w=='vote'){if(L.sel?.length)return P.send(L.sel.join('.'))}
