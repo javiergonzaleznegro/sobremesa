@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sobremesa</title>
+<meta name="description" content="Juegos de mesa con infiltrados: una tablet en el centro y cada uno con su móvil. Los mismos bandos y los mismos puntos para toda la partida, saltando de un juego a otro.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1420">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sobremesa">
+<meta property="og:title" content="Sobremesa">
+<meta property="og:description" content="Entra en la partida con tu móvil">
+<meta property="og:image" content="https://javiergonzaleznegro.github.io/sobremesa/icono-512.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Amarillo: lo ve toda la mesa. Granate: secreto, solo lo mira una persona. */
+:root{--y:#ffcf1f;--y2:#ffe27a;--ink:#1c1420;--red:#d7263d;--wine:#5b1030;--wine2:#7a1a43;--cream:#fff6dc;--teal:#0f6f73;--slab:"Alfa Slab One",Rockwell,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;color-scheme:light;background:var(--y);color:var(--ink);font:18px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.sec{background:var(--wine);color:var(--cream)}
+#app{max-width:640px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.wide #app{max-width:1060px}
+h1,h2{font-family:var(--slab);font-weight:400;line-height:1.08;margin:.2em 0 .45em;text-wrap:balance;outline:0}
+h1{font-size:clamp(34px,9.6vw,56px)}h2{font-size:clamp(27px,7.2vw,44px)}
+h3{font-size:20px;margin:1.2em 0 .5em;line-height:1.2}
+p{margin:.5em 0 .8em}ul,ol{padding-left:1.2em;margin:.5em 0}li{margin:.4em 0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:48px;background:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+.sec button:focus-visible,.sec input:focus-visible{outline-color:var(--y)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.go{display:block;width:100%;min-height:62px;padding:12px 18px;margin:14px 0;background:var(--ink);color:var(--cream);font-weight:700;font-size:21px}
+.go.r{background:var(--red);color:#fff}.sec .go{background:var(--y);color:var(--ink)}
+.go.alt,.sec .go.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 3px currentColor}
+.go:disabled{opacity:.38;cursor:default}
+.lnk{display:block;text-decoration:underline;text-underline-offset:4px;padding:6px 0;font-weight:500;text-align:left}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:48px}
+.note{background:var(--cream);color:var(--ink);border-radius:14px;padding:14px 16px;margin:12px 0}
+.note>b:first-child,.note>strong{display:block;font-size:20px;margin-bottom:2px}
+.note.dark{background:var(--ink);color:var(--cream)}
+.sec .note{background:var(--wine2);color:var(--cream)}
+.big{font-size:clamp(20px,5.4vw,24px);line-height:1.4}.sub{opacity:.82}
+@media(min-width:820px){.wide #app{font-size:21px}.wide .big{font-size:27px}.wide h2{font-size:48px}.wide .note>b:first-child,.wide .note>strong{font-size:24px}.wide .who{font-size:88px}}
+.brand{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center;margin:10px 0 22px}
+.brand h1{margin:0;font-size:clamp(36px,10vw,52px)}.brand p{margin:0;font-size:19px}
+.poster svg{display:block;margin:auto;width:min(100%,58vh);height:auto}
+.stepper{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;text-align:center;background:var(--cream);border-radius:14px;margin:8px 0 14px}
+.stepper button{font:400 34px/1 var(--slab);min-height:64px}.stepper b{font:400 44px/1 var(--slab)}
+.in{width:100%;min-height:48px;border:0;border-radius:12px;padding:8px 14px;background:var(--cream);color:var(--ink);font-weight:500;font-size:18px}
+.tile{display:block;width:44px;height:44px;border-radius:12px;padding:7px;flex:none}.tile.xl{width:96px;height:96px;padding:16px;border-radius:24px;margin:0 auto 14px}
+.qr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.qr svg{display:block;width:150px;height:150px;border-radius:10px;background:#fff}
+@media(min-width:820px){.qr{grid-template-columns:230px minmax(0,1fr)}.qr svg{width:230px;height:230px}}
+.code{font:400 clamp(44px,13vw,76px)/1 var(--slab);letter-spacing:.1em;color:var(--red);margin:.1em 0 .3em}
+.cast,.sus{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:12px 0}
+.cast button,.sus button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--cream);color:var(--ink);padding:9px 12px;line-height:1.25;font-size:16px}
+.cast b,.sus b{display:block;font-size:19px}
+.sus button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.who{font:400 clamp(40px,12vw,76px)/1.05 var(--slab);overflow-wrap:anywhere;margin:.12em 0 .35em;outline:0}
+.cover{min-height:82vh;display:flex;flex-direction:column;justify-content:center}
+.clock{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;background:var(--ink);color:var(--y);padding:10px 18px;margin:12px 0;font:400 clamp(44px,12vw,80px)/1.1 var(--slab)}
+.clock span{font:500 18px/1.2 Rubik,sans-serif}.clock.end{background:var(--red);color:#fff}
+.verdict{animation:pop .5s 1.2s both}.verdict.bad{color:var(--red)}.late{animation:pop .4s 1.9s both}
+.pop{animation:pop .4s ease-out both}@keyframes pop{from{transform:scale(.8);opacity:0}}
+.me{text-align:center;margin-top:3vh}.me .who{font-size:clamp(38px,11vw,60px)}
+.codein{font:400 44px/1.2 var(--slab);letter-spacing:.18em;text-align:center;min-height:88px;text-transform:uppercase}
+.hz{display:grid;gap:0 18px}@media(min-width:560px){.hz{grid-template-columns:1fr 1fr}}.hz h3{margin-top:.8em}
+.rank{list-style:none;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.rank li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:var(--cream);border-radius:12px;padding:6px 10px;margin:0;font-weight:500}
+.rank b{font:400 24px/40px var(--slab);background:var(--ink);color:var(--y);border-radius:9px;text-align:center}
+.xl{font-size:clamp(21px,3.3vw,34px);line-height:1.35}
+.vs{display:grid;gap:12px;margin:10px 0}@media(min-width:640px){.vs{grid-template-columns:1fr 1fr}}
+.vs .note{margin:0;font-size:clamp(18px,2.4vw,26px);line-height:1.35}.vs strong{font:400 clamp(24px,3.6vw,38px)/1.1 var(--slab)!important;margin-bottom:8px!important}
+.num{font:400 clamp(56px,9vw,104px)/1 var(--slab)!important}
+.steps{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.steps li{background:var(--cream);border-radius:14px;padding:12px 14px;margin:0;font-size:clamp(17px,2vw,22px);line-height:1.3}
+.steps svg{display:block;height:clamp(44px,7vw,76px);margin-bottom:6px}.steps b{display:block;font:400 clamp(21px,2.6vw,30px)/1.1 var(--slab);margin-bottom:4px}
+.keys{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+@media(min-width:820px){.keys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.keys>*{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;align-items:center;text-align:left;background:var(--cream);color:var(--ink);padding:9px 10px;font-weight:700;font-size:17px;line-height:1.2;min-height:60px;border-radius:12px}
+.keys i{font:400 22px/34px var(--slab);background:var(--ink);color:var(--y);border-radius:9px;text-align:center}
+@media(min-width:820px){.wide .keys>*{grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 14px;font-size:22px;min-height:76px}.wide .keys i{font-size:28px;line-height:44px}}
+.who.bad{color:var(--red)}
+.keys.cross [aria-pressed=true],.keys .x{opacity:.42;text-decoration:line-through}
+.keys.pick [aria-pressed=true]{opacity:1;text-decoration:none;background:var(--ink);color:var(--cream)}.keys.pick [aria-pressed=true] i{background:var(--y);color:var(--ink)}
+.cuffs{font:400 30px/30px var(--slab)}
+.quote{font:400 clamp(27px,7.6vw,42px)/1.18 var(--slab);margin:.35em 0 .6em;text-wrap:balance;outline:0}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opts button{background:var(--wine2);color:var(--cream);text-align:left;padding:14px 16px;font-size:20px;font-weight:500;line-height:1.3}
+.sus.m button{grid-template-columns:44px minmax(0,1fr) auto}
+.mk{font:400 20px/32px var(--slab);min-width:32px;padding:0 7px;text-align:center;border-radius:8px;background:var(--red);color:#fff}
+.rank small{display:block;font-weight:400;font-size:15px;line-height:1.2;opacity:.8}
+dialog{border:0;border-radius:16px;padding:20px;width:min(94vw,560px);max-height:88vh;background:var(--cream);color:var(--ink)}dialog::backdrop{background:#1c1420cc}
+/* --- juegos nuevos --- */
+.mk.n{background:var(--ink);color:var(--y)}
+.sus button:disabled{cursor:default}.sus button.done{opacity:.62}.sus button.out{background:var(--red);color:#fff}.sus button.out .mk{background:#fff;color:var(--red)}
+.qopt{display:grid;gap:10px;margin:14px 0}
+.qopt>*{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;background:var(--cream);border-radius:14px;padding:12px 16px;font-weight:700;font-size:clamp(20px,5.4vw,26px);line-height:1.2}
+.qopt i{font:400 34px/52px var(--slab);background:var(--ink);color:var(--y);border-radius:12px;text-align:center}
+.qopt .ok{background:var(--ink);color:var(--cream)}.qopt .ok i{background:var(--y);color:var(--ink)}.qopt .no{opacity:.45}
+@media(min-width:820px){.wide .qopt{grid-template-columns:repeat(3,minmax(0,1fr))}.wide .qopt>*{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;padding:18px 14px;font-size:30px}.wide .qopt i{width:72px;font-size:46px;line-height:72px}}
+.bignum{font:400 clamp(120px,42vw,210px)/1 var(--slab);text-align:center;margin:.08em 0 .12em}
+.chip{font:700 16px/1.2 Rubik,sans-serif;font-style:normal;min-height:40px;padding:8px 14px;border-radius:99px;background:transparent;box-shadow:inset 0 0 0 3px currentColor;display:inline-flex;align-items:center}
+.chip.r{background:var(--red);color:#fff;box-shadow:none}.chip[aria-pressed=true]{background:var(--ink);color:var(--cream);box-shadow:none}.note.dark .chip[aria-pressed=true]{background:var(--y);color:var(--ink)}
+.fila{display:grid;gap:14px}.ring svg{display:block;width:min(74%,44vh);margin:0 auto}
+@media(min-width:820px){.wide .fila{grid-template-columns:minmax(0,38%) minmax(0,1fr);align-items:start}.wide .ring svg{width:100%}}
+.ev{background:var(--ink);color:var(--cream);border-radius:14px;padding:12px 16px;margin:0 0 10px;font-size:19px;line-height:1.3}.ev b{display:block;font-size:22px}.ev.bad{background:var(--red);color:#fff}
+.rank li.ko b{background:var(--red);color:#fff}
+
+/* --- la partida en directo --- */
+body.blanco{background:#fff}
+body.off::before{content:"Sin conexión. Reintentando…";position:fixed;inset:auto 0 0 0;z-index:5;background:var(--red);color:#fff;text-align:center;font-weight:700;padding:8px}
+.quieto *{animation:none!important}
+.go.sm{min-height:52px;font-size:18px;margin:10px 0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dos .go{margin:10px 0}
+.pasos{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));counter-reset:p}
+.pasos li{counter-increment:p;position:relative;margin:0;background:var(--cream);color:var(--ink);border-radius:14px;padding:14px 16px 14px 62px;line-height:1.3}
+.pasos li::before{content:counter(p);position:absolute;left:14px;top:14px;width:36px;font:400 24px/36px var(--slab);text-align:center;background:var(--ink);color:var(--y);border-radius:10px}
+.pasos b{display:block;font-size:1.1em}
+.ini{display:grid;gap:4px 28px;align-items:center}@media(min-width:700px){.ini{grid-template-columns:minmax(0,40%) minmax(0,1fr)}}
+.ini .poster svg{width:min(100%,36vh)}@media(min-width:700px){.ini .poster svg{width:100%}}
+.poster.mini svg{width:min(70%,30vh)}
+.juegos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin:14px 0}
+.juegos button{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:stretch;text-align:left;background:var(--cream);color:var(--ink);border-radius:18px;overflow:hidden;padding:0;line-height:1.25}
+.juegos svg{display:block;width:112px;height:100%;min-height:96px;background:var(--y2)}
+.juegos span{display:block;padding:12px 14px;font-size:17px}.juegos b{display:block;font:400 22px/1.1 var(--slab);margin-bottom:4px}.juegos small{display:block;font-size:15px;opacity:.8;margin-top:4px}
+.lob button[aria-pressed=true]{background:var(--ink);color:var(--cream)}.lob button[aria-pressed=false]{opacity:.62}
+.prog{margin:16px 0 4px;font-size:1.05em}.prog p{margin:0 0 6px}
+.tiles{display:flex;flex-wrap:wrap;gap:7px}.tiles .tile{width:38px;height:38px;border-radius:10px;padding:6px}
+.prog .tiles span{opacity:.28;filter:grayscale(1);transition:opacity .25s}.prog .tiles .on{opacity:1;filter:none}
+.chips{display:flex;flex-wrap:wrap;gap:10px 14px;margin:12px 0}
+.pj{display:inline-flex;align-items:center;gap:10px;background:var(--cream);color:var(--ink);border-radius:14px;padding:6px 16px 6px 6px;font-weight:700;font-size:20px}
+.pj.verdict,.pj.pop{font-size:clamp(20px,4.6vw,32px)}.pj .tile{width:48px;height:48px}
+.sus.m>*{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--cream);color:var(--ink);padding:9px 12px;line-height:1.25;font-size:16px;border-radius:12px}
+.sus div.done{opacity:.55}.sus div.out{background:var(--red);color:#fff}.sus div.out .mk{background:#fff;color:var(--red)}
+.mk{font-style:normal}
+.piz{background:#fff8;border-radius:16px;padding:6px 16px 10px;margin:16px 0}.piz h3{margin:.5em 0 .3em}.piz p{margin:.45em 0}.piz b{display:block}
+.bars{display:grid;gap:8px;margin:10px 0}@media(min-width:820px){.bars{grid-template-columns:1fr 1fr;gap:8px 22px}}
+.bars>div{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center}.bars .tile{width:40px;height:40px;border-radius:10px}
+.bars b{display:block;font-size:17px;line-height:1.2}.bars i{display:block;height:12px;border-radius:6px;background:var(--ink);min-width:10px;transition:width .3s}.bars .on i{background:var(--red)}
+.bars em{font:400 24px/1 var(--slab);font-style:normal}
+.clm{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--cream);padding:9px 14px;margin:8px 0;line-height:1.25}
+.clm b{display:block}.clm em{font:400 26px/1 var(--slab);font-style:normal}.clm[aria-pressed=false]{opacity:.5;text-decoration:line-through}.clm[aria-pressed=false] em{font-size:17px}
+.turno{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.turno .tile.xl{margin:0}.turno .who{margin:.1em 0}
+.locks{display:flex;align-items:center;gap:8px;font-weight:700}.keys span.si{background:var(--ink);color:var(--cream)}.keys span.si i{background:var(--y);color:var(--ink)}.keys span.no{background:var(--red);color:#fff}
+.keys small{display:block;font-weight:500;font-size:15px;opacity:.85}.keys span span{display:block;background:none;color:inherit;padding:0;min-height:0}
+.keys.uno{grid-template-columns:minmax(0,1fr)}@media(min-width:420px){.keys.uno{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sec .keys.pick button{background:var(--wine2);color:var(--cream)}.sec .keys.pick [aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.tq{height:16px;border-radius:8px;background:var(--cream);overflow:hidden;margin:16px 0}.tq i{display:block;height:100%;background:var(--red);transform-origin:left}
+.qopt button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--cream);color:var(--ink);border-radius:14px;padding:14px 16px;font-weight:700;font-size:22px;line-height:1.2;min-height:78px}
+.qopt i{font-style:normal}.qopt .tiles{margin-top:8px}.qopt .tiles .tile{width:32px;height:32px}.qopt .pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-left:10px;vertical-align:middle;text-decoration:none}
+.preg{font-family:Rubik,sans-serif;font-weight:700;font-size:25px;line-height:1.25}
+.gal{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));margin:10px 0 18px}
+.gal>div{background:#fff;border-radius:14px;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.gal .ink{display:block;width:100%;height:auto}.gal em{font:400 clamp(20px,3vw,30px)/1.1 var(--slab);font-style:normal;padding:16px 4px;overflow-wrap:anywhere;margin:auto}
+.gal span{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:15px;line-height:1.1}.gal .tile{width:26px;height:26px;border-radius:8px;padding:4px}
+.pad{display:block;width:min(100%,46vh);aspect-ratio:1;margin:8px auto;background:#fff;border-radius:16px;touch-action:none;cursor:crosshair}
+.rank.fin li{grid-template-columns:56px minmax(0,1fr);font-size:19px}.rank.fin b{font-size:30px;line-height:52px}.rank.fin .inf{background:var(--wine);color:var(--cream)}
+/* móvil */
+.yo{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:10px}.yo b{flex:1}.yo .tile{width:38px;height:38px;border-radius:10px;padding:6px}
+.tapa{min-height:56vh;display:flex;flex-direction:column;justify-content:center}
+.mira{text-align:center;padding:12vh 0 4vh}.mira .who{font-size:clamp(34px,10vw,56px)}
+.mis{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--wine2);border-radius:16px;padding:12px 18px;margin:18px 0}.mis b{font:400 46px/1 var(--slab);color:var(--y)}
+.pie{position:sticky;bottom:0;background:var(--wine);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}.pie .go{margin:4px 0}
+.ya{display:grid;place-items:center;width:min(74vw,300px);aspect-ratio:1;margin:0 auto 18px;border-radius:50%;background:var(--y);color:var(--ink);font:400 clamp(34px,10vw,48px)/1 var(--slab);box-shadow:0 10px 0 #0004;touch-action:manipulation}.ya:active{transform:translateY(8px);box-shadow:0 2px 0 #0004}
+.sec .bignum{font-size:clamp(84px,27vw,150px)}
+.sec .chip{color:var(--cream);margin-top:8px}.sec .chip[aria-pressed=true]{background:var(--y);color:var(--ink)}
+.sec label{display:block;font-weight:700;margin:12px 0 6px}#err{font-weight:700;min-height:1.4em}
+.tapaemb .lnk{margin-top:18px}
+/* guía: como los PDF */
+.guia{max-width:760px;margin:auto}.guia section{min-height:calc(100vh - 190px)}
+.guia h1{font-size:clamp(30px,8vw,46px)}.guia .big{font-size:clamp(19px,5vw,23px)}
+.guia .tres{list-style:none;padding:0;display:grid;gap:12px}.guia .tres li{margin:0;background:var(--y2);border-radius:14px;padding:14px 16px;font-size:clamp(19px,5vw,23px);line-height:1.35}
+.guia .tip{border-left:7px solid var(--red);background:var(--cream);border-radius:0 12px 12px 0;padding:10px 16px;margin:14px 0}
+.guia dt{font-weight:700;margin-top:14px;font-size:20px}.guia dd{margin:2px 0 0}
+.guia .vs .note{background:var(--y2)}.guia .vs .note.dark{background:var(--wine);color:var(--cream)}
+.guia table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.3}.guia td,.guia th{border-bottom:2px solid #1c142022;padding:9px 6px;text-align:left;vertical-align:top}
+.snav{position:sticky;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;background:#fff;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}.snav .go{margin:0;min-height:54px;font-size:19px}.snav i{font-style:normal;font-weight:700}
+.pant{margin:14px 0}.pant figcaption{display:inline-block;font-weight:700;font-size:15px;padding:4px 12px;border-radius:10px 10px 0 0;margin-left:14px;background:var(--y);color:var(--ink)}
+.pant.m figcaption{background:var(--wine);color:var(--cream)}
+.pant>div{border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--y);padding:12px 14px;text-align:left}.pant.m>div{background:var(--wine);color:var(--cream);max-width:330px}
+.pant .z{zoom:.62}.pant.m .z{zoom:.74}.pant .go,.pant .clock{pointer-events:none}.pant .tapa,.pant .mira{min-height:0;padding:10px 0}.pant .pie{position:static}
+.pant *{animation:none!important}.pant .who,.pant h1{margin-top:0}
+@media(min-width:640px){.pares{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
+/* en una tablet, los móviles de las explicaciones siguen siendo móviles */
+.pant.m .keys{grid-template-columns:repeat(2,minmax(0,1fr))}.pant.m .keys.uno{grid-template-columns:minmax(0,1fr)}
+.pant.m .keys>*{grid-template-columns:34px minmax(0,1fr)!important;gap:9px!important;padding:9px 10px!important;font-size:17px!important;min-height:56px!important}.pant.m .keys i{font-size:22px!important;line-height:34px!important}
+.pant.m .qopt{grid-template-columns:minmax(0,1fr)!important}.pant.m .qopt>*{grid-template-columns:52px minmax(0,1fr)!important;text-align:left!important;justify-items:stretch!important;padding:14px 16px!important;font-size:22px!important}.pant.m .qopt i{width:auto!important;font-size:34px!important;line-height:52px!important}
+.pant.m .big{font-size:20px}.pant.m .note>b:first-child{font-size:20px}
+
+</style>
+</head>
+<body>
+<main id="app"><h1>Sobremesa</h1><p>Poniendo la mesa…</p></main>
+<dialog id="menu" aria-label="Menú"></dialog>
+<script>var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script>
+(()=>{'use strict';
+/* Sobremesa: dibujos y contenido de los cinco juegos. Lo demás está en red.js, partida.js, juegos.js y guias.js */
+const APP='Sobremesa';
+const K='#1c1420',Y='#ffcf1f',RD='#d7263d',CR='#fff6dc',SK='#f0b48c';
+
+/* Sobremesa: un dado que cae en la taza del café */
+const ICON=s=>`<svg viewBox="0 0 100 100" width="${s}" height="${s}" role="img" aria-label="Icono de ${APP}: un dado cayendo en una taza de café"><rect width="100" height="100" rx="23" fill="${K}"/><path d="M66 55h7q9 0 9 8t-9 8h-9" fill="none" stroke="${CR}" stroke-width="6.500"/><path d="M19 49h50v14q0 22-25 22T19 63z" fill="${CR}"/><path d="M13 91h62" stroke="${CR}" stroke-width="6" stroke-linecap="round"/><g transform="rotate(-16 45 27)"><rect x="31" y="13" width="28" height="28" rx="6.500" fill="${RD}"/><g fill="#fff"><circle cx="38.500" cy="20.500" r="2.900"/><circle cx="51.500" cy="20.500" r="2.900"/><circle cx="45" cy="27" r="2.900"/><circle cx="38.500" cy="33.500" r="2.900"/><circle cx="51.500" cy="33.500" r="2.900"/></g></g></svg>`;
+/* Santo y seña: una puerta con la mirilla abierta. mode: '' cartel, 'ok' ganan los leales, 'inf' ganan los infiltrados */
+const POSTER=(mode='')=>`<svg viewBox="0 0 400 300" role="img" aria-label="Una puerta con la mirilla abierta: dos ojos desconfiados piden el santo y seña"><circle cx="200" cy="150" r="138" fill="${mode=='inf'?K:RD}"/><path d="M112 300V58q0-20 20-20h136q20 0 20 20v242z" fill="${mode=='inf'?'#7a1a43':K}"/><path d="M132 300V74q0-14 14-14h108q14 0 14 14v226" fill="none" stroke="#ffffff26" stroke-width="4"/><rect x="142" y="100" width="116" height="50" rx="12" fill="${SK}"/><path d="M142 112q0-12 12-12h92q12 0 12 12v6H142z" fill="#dc9670"/><ellipse cx="176" cy="129" rx="13" ry="${mode=='ok'?11:8}" fill="#fff"/><ellipse cx="224" cy="129" rx="13" ry="${mode=='ok'?11:8}" fill="#fff"/><circle cx="${mode?176:181}" cy="129" r="6" fill="${K}"/><circle cx="${mode?224:229}" cy="129" r="6" fill="${K}"/><path d="${mode=='ok'?'M162 111q14-8 28 0M210 111q14-8 28 0':mode=='inf'?'M160 110l32 10M240 110l-32 10':'M160 116l32-6M208 110l32 6'}" stroke="${K}" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="262" cy="214" r="10" fill="${Y}"/><path d="M226 22h152q14 0 14 14v34q0 14-14 14h-88l-30 22 8-22h-42q-14 0-14-14V36q0-14 14-14z" fill="${Y}"/><text x="302" y="62" text-anchor="middle" font-family="Alfa Slab One,Rockwell,serif" font-size="${mode?24:19}" fill="${K}">${mode=='ok'?'¡Adelante!':mode=='inf'?'Je, je, je':'¿Santo y seña?'}</text></svg>`;
+/* El crimen de la sobremesa: un candado con una rendija por la que miran. mode: '' cartel, 'ok' caso cerrado, 'inf' se escapan */
+const POSTC=(mode='')=>`<svg viewBox="0 0 400 300" role="img" aria-label="Un candado enorme con una rendija por la que miran dos ojos desconfiados"><circle cx="200" cy="150" r="138" fill="${mode=='inf'?K:RD}"/><path d="${mode=='ok'?'M250 152V92a50 50 0 0 0-100 0v12':'M150 152v-42a50 50 0 0 1 100 0v42'}" fill="none" stroke="${mode=='inf'?'#7a1a43':K}" stroke-width="24" stroke-linecap="round"/><rect x="112" y="140" width="176" height="136" rx="22" fill="${mode=='inf'?'#7a1a43':K}"/><rect x="142" y="166" width="116" height="50" rx="12" fill="${SK}"/><path d="M142 178q0-12 12-12h92q12 0 12 12v6H142z" fill="#dc9670"/><ellipse cx="176" cy="195" rx="13" ry="${mode=='ok'?11:8}" fill="#fff"/><ellipse cx="224" cy="195" rx="13" ry="${mode=='ok'?11:8}" fill="#fff"/><circle cx="${mode?176:171}" cy="195" r="6" fill="${K}"/><circle cx="${mode?224:219}" cy="195" r="6" fill="${K}"/><path d="${mode=='ok'?'M162 177q14-8 28 0M210 177q14-8 28 0':mode=='inf'?'M160 176l32 10M240 176l-32 10':'M160 176l32 6M208 182l32-6'}" stroke="${K}" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="200" cy="240" r="9" fill="${Y}"/><path d="M195 242h10l4 18h-18z" fill="${Y}"/><path d="M226 22h152q14 0 14 14v34q0 14-14 14h-88l-30 22 8-22h-42q-14 0-14-14V36q0-14 14-14z" fill="${Y}"/><text x="302" y="62" text-anchor="middle" font-family="Alfa Slab One,Rockwell,serif" font-size="${mode=='inf'?24:mode?20:18}" fill="${K}">${mode=='ok'?'¡Caso cerrado!':mode=='inf'?'Je, je, je':'¿Quién ha sido?'}</text></svg>`;
+const PIC=[`<rect x="26" y="6" width="28" height="56" rx="7" fill="#fff"/><path d="M36 53h8"/>`,`<circle cx="40" cy="16" r="9" fill="#fff"/><path d="M40 26v20M40 32L18 20M40 32L62 14M40 46L26 66M40 46L54 66"/>`,`<path d="M8 12h64v36H38L24 62V48H8z" fill="#fff"/><path d="M26 30h28"/>`,`<path d="M27 26a13 13 0 1 1 20 11q-7 4-7 12M40 60v2" stroke-width="6"/>`,`<path d="M10 52q16-34 28-14t30-20" stroke-width="5"/><path d="M62 10l9 9-26 26-13 4 4-13z" fill="#fff"/>`,`<rect x="19" y="30" width="42" height="34" rx="8" fill="#fff"/><path d="M29 30v-9a11 11 0 0 1 22 0v9M40 43v9"/>`].map(d=>`<svg viewBox="0 0 80 70" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`);
+
+/* ojos y bocadillo de los carteles, como los de los otros dos juegos */
+const EYES=(y,m)=>`<rect x="142" y="${y}" width="116" height="50" rx="12" fill="${SK}"/><path d="M142 ${y+12}q0-12 12-12h92q12 0 12 12v6H142z" fill="#dc9670"/><ellipse cx="176" cy="${y+29}" rx="13" ry="${m=='ok'?11:8}" fill="#fff"/><ellipse cx="224" cy="${y+29}" rx="13" ry="${m=='ok'?11:8}" fill="#fff"/><circle cx="${m?176:171}" cy="${y+29}" r="6" fill="${K}"/><circle cx="${m?224:219}" cy="${y+29}" r="6" fill="${K}"/><path d="${m=='ok'?`M162 ${y+11}q14-8 28 0M210 ${y+11}q14-8 28 0`:m=='inf'?`M160 ${y+10}l32 10M240 ${y+10}l-32 10`:`M160 ${y+10}l32 6M208 ${y+16}l32-6`}" stroke="${K}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+const BUB=(t,fs)=>`<path d="M226 22h152q14 0 14 14v34q0 14-14 14h-88l-30 22 8-22h-42q-14 0-14-14V36q0-14 14-14z" fill="${Y}"/><text x="302" y="${58+fs/4}" text-anchor="middle" font-family="Alfa Slab One,Rockwell,serif" font-size="${fs}" fill="${K}">${t}</text>`;
+const POSTX=(lbl,m,body,bub)=>`<svg viewBox="0 0 400 300" role="img" aria-label="${lbl}"><circle cx="200" cy="150" r="138" fill="${m=='inf'?K:RD}"/>${body(m=='inf'?'#7a1a43':K)}${BUB(...bub[m=='ok'?1:m=='inf'?2:0])}</svg>`;
+
+const POSTL=(m='')=>POSTX('Un espía con sombrero y el cuello de la gabardina subido: solo se le ven los ojos',m,c=>`<path d="M104 300v-96q0-26 26-26h42l28 30 28-30h42q26 0 26 26v96z" fill="${c}"/><path d="M172 178l28 30 28-30" fill="none" stroke="#ffffff26" stroke-width="4"/><path d="M148 100q0-58 52-58t52 58z" fill="${c}"/><rect x="148" y="84" width="104" height="14" fill="${m=='inf'?K:RD}"/><rect x="136" y="100" width="128" height="84" fill="${c}"/><ellipse cx="200" cy="102" rx="98" ry="15" fill="${c}"/>${EYES(122,m)}`,[['¿Qué has dicho?',18],['¡Cazados!',24],['Misión cumplida',18]]);
+
+const POSTQ=(m='')=>POSTX('Alguien asoma los ojos por encima de un examen y mira de reojo',m,c=>`<path d="M124 300V122q0-70 76-70t76 70v178z" fill="${c}"/>${EYES(112,m)}<g transform="rotate(-7 200 240)"><rect x="118" y="188" width="164" height="112" rx="6" fill="${CR}"/><path d="M136 214h86M136 234h128M136 254h104" stroke="${K}" stroke-width="5" stroke-linecap="round" opacity=".35"/><text x="200" y="290" text-anchor="middle" font-family="Alfa Slab One,Rockwell,serif" font-size="26" fill="${RD}">2 · 1 · 3</text></g>`,[['¿Cómo lo sabes?',18],['¡Pillados!',24],['Sobresaliente',20]]);
+
+const POSTF=(m='')=>POSTX('Tres en fila con su número colgado: el del centro mira de reojo',m,c=>`<path d="M34 300v-84q0-40 40-40t40 40v84zM286 300v-84q0-40 40-40t40 40v84z" fill="${c}"/><rect x="55" y="226" width="38" height="30" rx="6" fill="${CR}"/><rect x="307" y="226" width="38" height="30" rx="6" fill="${CR}"/><g font-family="Alfa Slab One,Rockwell,serif" text-anchor="middle" fill="${K}"><text x="74" y="248" font-size="19">12</text><text x="326" y="248" font-size="19">58</text></g><path d="M118 300V126q0-74 82-74t82 74v174z" fill="${c}"/>${EYES(104,m)}<rect x="158" y="192" width="84" height="66" rx="10" fill="${Y}"/><text x="200" y="242" text-anchor="middle" font-family="Alfa Slab One,Rockwell,serif" font-size="44" fill="${K}">37</text>`,[['¡No se cuelen!',18],['¡Todos en fila!',18],['Yo ya estaba',21]]);
+const RINGI=`<svg viewBox="0 0 80 70" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="40" cy="35" r="24" fill="#fff" stroke="${K}" stroke-width="4"/><path d="M40 11a24 24 0 0 1 20.800 36" stroke="${RD}" stroke-width="8"/></svg>`;
+
+
+
+/* ---------- Personajes ---------- */
+const CH=[
+ ['La Portera','Lo sabe todo. Y lo que no, lo supone.','<circle cx="8" cy="8" r="4"/><path d="M11 11l9 9M16 16l3-3M19 19l2-2"/>'],
+ ['El Cura','Guarda secretos. Casi siempre.','<path d="M12 3v18M6 9h12"/>'],
+ ['La Peluquera','Corta, tiñe y sonsaca.','<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16L18 3M16 16L6 3"/>'],
+ ['El Sargento','Manda callar a gritos.','<path d="M4 9l8-4 8 4M4 14l8-4 8 4M4 19l8-4 8 4"/>'],
+ ['La Marquesa','Ella no cotillea: se informa.','<path d="M3 18h18L20 7l-5 5-3-7-3 7-5-5z"/>'],
+ ['El Taxista','Opina de todo sin que le pregunten.','<path d="M3 17v-4l3-6h12l3 6v4zM6 17v3M18 17v3M9 7V4h6v3M3 13h18"/>'],
+ ['La Farmacéutica','Sabe quién compra qué.','<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'],
+ ['El Cartero','Solo lee las postales. Dice.','<path d="M3 6h18v12H3zM3 6l9 7 9-7"/>'],
+ ['La Churrera','Madruga más que las noticias.','<path d="M8 21c8-6 10-10 9-14a5 5 0 0 0-10 0c-1 4 1 8 9 14"/>'],
+ ['El Alcalde','Promete que él no ha sido.','<circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/>'],
+ ['La Abuela','Oye mal, pero lo oye todo.','<circle cx="7" cy="13" r="4"/><circle cx="17" cy="13" r="4"/><path d="M11 13h2M3 12L2 8M21 12l1-4"/>'],
+ ['El Sereno','De noche se entera de lo mejor.','<path d="M19 14A8 8 0 1 1 10 5a6 6 0 0 0 9 9z"/>']
+];
+const COL=['#d7263d','#1f5fbf','#18763f','#c65a00','#7b2fa8','#0b7f8a','#d03a98','#6b3d16','#1c1420','#7a7400','#64748b','#4f8a10'];
+
+/* ---------- Santo y seña ---------- */
+/* Cada vez se gasta un trío de parejas: una contraseña buena y su prima hermana */
+const TRIOS=[
+ [['Papá Noel','Rey Mago'],['vaca','toro'],['uvas','aceitunas']],
+ [['buzo','astronauta'],['caracol','tortuga'],['fregona','escoba']],
+ [['torero','bailaor'],['tiburón','delfín'],['cava','sidra']],
+ [['bombero','jardinero'],['murciélago','búho'],['guitarra','violín']],
+ [['vampiro','fantasma'],['burro','caballo'],['roscón','dónut']],
+ [['árbitro','policía'],['mosquito','abeja'],['bicicleta','moto']],
+ [['payaso','mago'],['canguro','conejo'],['botijo','porrón']],
+ [['pescador','cazador'],['pulpo','medusa'],['tambor','pandereta']],
+ [['cocinero','camarero'],['elefante','rinoceronte'],['martillo','hacha']],
+ [['bruja','hada'],['jirafa','avestruz'],['micrófono','helado']],
+ [['futbolista','tenista'],['gallina','pavo'],['turrón','chocolate']],
+ [['pirata','capitán'],['cangrejo','langosta'],['tijeras','cuchillo']],
+ [['esquiador','patinador'],['loro','tucán'],['trompeta','flauta']],
+ [['dentista','médico'],['mono','gorila'],['hamaca','columpio']],
+ [['boxeador','karateka'],['gato','tigre'],['plancha','secador']],
+ [['fotógrafo','pintor'],['oveja','cabra'],['cometa','globo']]
+];
+
+/* ---------- El crimen ---------- */
+/* Tres candados. En cada uno, ocho llaves puestas en corro: cada llave se parece a sus dos vecinas.
+   Diez detalles por llave: del 0 al 3 son solo suyos; del 4 al 6 valdrían también para la vecina anterior; del 7 al 9, para la siguiente. */
+const CAT=[
+ {q:'¿Dónde fue?',w:'Del lugar sabes esto',o:[
+  ['La bodega',['Olía a corcho.','Todo estaba tumbado y en fila.','Había madera con aros de hierro.','Allí lo viejo vale más.','Se bajaba para llegar.','El suelo estaba frío y húmedo.','La voz hacía eco.','No había ni una ventana.','Se estaba más fresco que en el resto de la casa.','Había cristal lleno por todas partes.']],
+  ['La despensa',['Había estantes llenos hasta el techo.','No cabían dos personas a la vez.','Había sacos en el suelo.','Colgaba algo del techo.','Estaba oscuro y fresquito.','Había botellas sin abrir.','Las cosas esperaban allí meses.','Olía a ajo y pimentón.','Había aceite para todo el año.','Había harina pisada en el suelo.']],
+  ['La cocina',['Hacía más calor que en el resto de la casa.','Algo hervía.','Las paredes eran de azulejo.','Goteaba un grifo.','Había tarros de especias.','Había una ristra de ajos.','Había un cesto de patatas.','Había platos apilados.','Había cubiertos para un regimiento.','Olía a guiso recién hecho.']],
+  ['El comedor',['Había una mesa muy larga.','Había más sillas que gente.','El mantel tenía una mancha de vino.','Quedaban servilletas arrugadas.','Había platos sin recoger.','Todavía olía a comida.','Quedaba pan en una cesta.','Había una lámpara de araña.','Había un reloj de pared.','Había cortinas hasta el suelo.']],
+  ['El salón',['Había un sofá hundido.','Había una chimenea.','Había cojines por el suelo.','Había un piano que nadie toca.','Había copas de licor.','Había una bandeja de dulces.','Cabía toda la familia sentada.','Había un sillón de orejas.','Había una lámpara de pie.','Solo se oía un reloj.']],
+  ['La biblioteca',['Olía a papel viejo.','Había una escalera con ruedas.','Todo estaba ordenado por letras.','Había una lupa en la mesa.','Había una butaca junto a la ventana.','La alfombra se comía los pasos.','Había retratos serios en la pared.','Había polvo de años.','Crujía la madera al pisar.','Había papeles amarillos.']],
+  ['El desván',['Había que agachar la cabeza.','Se subía para llegar.','La luz entraba por el techo.','Se oía la lluvia muy cerca.','Había libros metidos en cajas.','Había álbumes de fotos antiguos.','Olía a cerrado.','Había trastos amontonados.','Había una bici vieja.','Había cajas de cartón hasta arriba.']],
+  ['El garaje',['Olía a gasolina.','Había una mancha de aceite en el suelo.','La puerta era más grande que la pared.','Había herramientas colgadas por tamaños.','Había cosas que nadie se atreve a tirar.','Había muebles tapados con sábanas.','Había juguetes de otra época.','El suelo era de cemento frío.','Había poca luz y mucho frío.','Estaba por debajo de la calle.']]
+ ]},
+ {q:'¿Con qué?',w:'Del arma sabes esto',o:[
+  ['El cuchillo jamonero',['Era largo, fino y flexible.','Corta lonchas que se transparentan.','Se guarda en una funda.','Solo lo maneja el que sabe.','Olía a curado.','Solo aparece en las fiestas.','Estaba grasiento.','Tenía el filo recién hecho.','El filo brillaba.','Con eso te cortas sin querer.']],
+  ['Las tijeras de podar',['Tenía dos mangos.','Tenía un muelle.','Hacía clac al cerrarse.','Tenía restos verdes.','Cortaba de un golpe.','Pide piedra de afilar cada año.','La punta pinchaba.','Era de hierro y tenía óxido.','Se usa con guantes.','Manchaba las manos.']],
+  ['El atizador',['Tenía un gancho en la punta.','Estaba manchado de hollín.','Era largo como un bastón.','Todavía estaba tibio.','Era de hierro negro.','Acababa en punta.','Tiznaba las manos.','Siempre está cerca del fuego.','Vive en el salón.','Lleva en la familia cien años.']],
+  ['El candelabro',['Tenía varios brazos.','Tenía gotas de cera.','Era de plata, o lo parecía.','Solo se enciende cuando hay visita.','Tiene que ver con las llamas.','Estaba sobre la chimenea.','Era alto y de metal.','Pesaba más de lo que parece.','Brillaba de tanto frotarlo.','Estaba de adorno.']],
+  ['El almirez',['Suena como una campana.','Tiene una mano suelta.','En Navidad se toca.','Tenía forma de vaso gordo.','Era de bronce.','Estaba de adorno en una repisa.','Pesaba mucho para su tamaño.','Es de la cocina de siempre.','Ha visto mucho ajo.','Un golpe y retumba.']],
+  ['La sartén',['Tenía el fondo negro.','Era redonda y plana.','Tenía un mango largo.','Estaba colgada de un gancho.','Al golpear, sonó a gong.','Era de hierro.','Olía a ajo frito.','Es cosa de la abuela.','Se agarra por el mango.','Dura toda la vida.']],
+  ['El rodillo',['Era de madera clara.','Rodaba.','Tenía dos asas.','Estaba enharinado.','Vive en un cajón de la cocina.','Huele a cocina de pueblo.','Es más de abuela que de chef.','Tenía forma alargada y daba respeto.','Se agarra bien con una mano.','No cortaba ni pinchaba.']],
+  ['La pata de jamón',['Tenía pezuña.','Estaba a medio empezar.','Costó un dineral.','Tenía hueso.','Pesaba como un garrote.','Se agarra por la parte fina.','No tenía filo.','Olía que alimentaba.','Estaba en su soporte de madera.','Es la estrella de la Navidad.']]
+ ]},
+ {q:'¿Quién fue?',w:'Del asesino sabes esto',o:[
+  ['El mayordomo',['Llevaba una bandeja.','Andaba muy tieso.','Contesta siempre: “Sí, señor”.','Acude cuando suena la campanilla.','Llevaba guantes blancos.','Entró sin hacer ruido.','Conoce los secretos de la familia.','Iba de uniforme.','Abre la puerta a los demás.','Lleva media vida al servicio de la casa.']],
+  ['El chófer',['Llevaba gorra de plato.','Olía a motor.','Hacía sonar unas llaves.','Siempre espera fuera.','Llevaba botones dorados.','Viste de oscuro y bien planchado.','Está siempre a las órdenes del señor.','Trabaja fuera de la casa.','Tenía las manos manchadas.','Llevaba botas.']],
+  ['El jardinero',['Olía a hierba recién cortada.','Llevaba sombrero de paja.','Tenía tierra en las uñas.','Habla con las plantas.','Pasa el día al aire libre.','Entra por la puerta de atrás.','Tenía la piel curtida.','Llevaba un mandil con bolsillos.','Sabe cuándo están buenos los tomates.','Se levanta antes que el sol.']],
+  ['La cocinera',['Olía a sofrito.','Tenía harina en las manos.','Manda más que la señora.','Lo prueba todo con una cuchara.','Tiene las manos ásperas.','Entiende de hierbas.','Madruga mucho.','Llevaba delantal blanco.','Llevaba el pelo recogido.','Se entera de todo sin salir de casa.']],
+  ['La doncella',['Llevaba un plumero.','Llevaba cofia.','Tiene llave de todos los dormitorios.','Escucha detrás de las puertas.','Llevaba las mangas remangadas.','No para en todo el día.','Canta mientras trabaja.','Duerme en el piso de arriba.','Viste de oscuro.','Es joven y muy formal.']],
+  ['La institutriz',['Llevaba un moño apretado.','Corrige a todo el mundo.','Tenía tiza en los dedos.','Habla francés.','Tiene un cuarto pequeño en la casa.','Vestía con mucho recato.','Sube y baja escaleras todo el día.','Llevaba gafas.','Lo apunta todo.','Tiene una letra perfecta.']],
+  ['El notario',['Llevaba una carpeta con sellos.','Habló de la herencia.','Cobra por firmar.','Llevaba reloj de bolsillo.','Llevaba las gafas en la punta de la nariz.','Escribe con pluma.','Habla como un libro.','Llevaba un maletín.','Estaba de visita.','Todos le llaman “don”.']],
+  ['El médico',['Olía a alcohol de farmacia.','Su letra no la entiende nadie.','Pregunta: “¿Dónde le duele?”.','Llevaba algo colgado del cuello.','Cobra por cada visita.','Llevaba traje y prisa.','Firma sin parar.','Tiene las manos muy limpias.','Es discreto por oficio.','Ha visto a la familia en pijama.']]
+ ]}
+];
+
+/* ---------- Tirar de la lengua ---------- */
+/* Temas de palabras (rondas 1 y 2): las ocho primeras salen casi solas al hablar del tema; las ocho últimas hay que meterlas */
+const LT=[
+ {t:'¿Qué haríais si os tocara el Gordo?',e:['¿Qué es lo primero que harías?','¿A quién se lo contarías y a quién no?','¿Seguirías trabajando?'],
+  w:['casa','coche','viaje','hipoteca','trabajo','hijos','banco','familia','jefe','Hacienda','barco','playa','pueblo','cuñado','jamón','fiesta']},
+ {t:'¿Cómo son vuestras vacaciones perfectas?',e:['¿Con quién no te irías nunca?','¿Qué es lo que peor llevas de viajar?','¿Cuál ha sido tu mejor verano?'],
+  w:['mar','hotel','montaña','sol','piscina','avión','siesta','amigos','maleta','sombrilla','paella','suegra','mosquito','chiringuito','tren','museo']},
+ {t:'¿Cómo sería la casa de vuestros sueños?',e:['¿Qué no puede faltar?','¿En el centro o en las afueras?','¿Qué no soportas de tu casa de ahora?'],
+  w:['jardín','cocina','terraza','vecinos','salón','baño','campo','garaje','chimenea','ascensor','perro','sofá','bodega','huerto','bañera','trastero']},
+ {t:'¿Qué es lo mejor y lo peor de las comidas de Navidad?',e:['¿Qué plato no puede faltar?','¿Quién cocina mejor en tu familia?','¿Qué tradición quitarías?'],
+  w:['turrón','regalos','cena','mesa','niños','langostinos','cava','postre','cordero','sobras','polvorón','uvas','sopa','mantel','lavavajillas','villancico']},
+ {t:'¿Cómo erais en el colegio?',e:['¿Qué asignatura se te daba peor?','¿Cuál fue tu peor trastada?','¿De qué profesor te acuerdas más?'],
+  w:['profesor','recreo','deberes','clase','notas','examen','matemáticas','patio','pizarra','bocadillo','castigo','mochila','uniforme','autobús','balón','gimnasia']},
+ {t:'¿Cuál ha sido vuestro mejor o vuestro peor trabajo?',e:['¿Cuál fue tu primer trabajo?','¿Qué querías ser de pequeño?','¿Qué harías si no tuvieras que trabajar?'],
+  w:['sueldo','horario','compañeros','oficina','vacaciones','clientes','dinero','empresa','despertador','corbata','reunión','café','nómina','lunes','ordenador','jubilación']},
+ {t:'¿Qué os llevaríais a una isla desierta?',e:['¿Qué tres cosas te llevarías?','¿A quién de esta mesa te llevarías?','¿Cuánto aguantarías sin móvil?'],
+  w:['móvil','agua','comida','libro','música','cuchillo','fuego','cama','mechero','radio','cuerda','cerveza','hamaca','guitarra','sombrero','tortilla']},
+ {t:'¿Cuál ha sido vuestro peor viaje en coche?',e:['¿Quién conduce mejor de tu familia?','¿Qué se oía en el coche de tus padres?','¿Te has perdido alguna vez?'],
+  w:['carretera','gasolina','calor','curvas','rueda','atasco','mapa','lluvia','multa','maletero','peaje','grúa','mareo','tractor','túnel','camión']}
+];
+/* Temas de datos (ronda 3): cosas que se pueden averiguar de alguien preguntando con maña */
+const LF=[
+ {t:'Manías y costumbres',e:['¿Qué manía tuya saca de quicio a los demás?','¿Cómo es tu mañana perfecta?','¿Qué haces siempre antes de dormir?'],
+  w:['¿Duerme con calcetines?','¿A qué hora se levanta?','¿Canta en la ducha?','¿Se ducha por la mañana o por la noche?','¿Hace la cama todos los días?','¿Duerme la siesta?','¿De qué lado de la cama duerme?','¿Habla solo?','¿Deja la ropa en una silla?','¿Pone varias alarmas para despertarse?','¿Mira el móvil nada más despertarse?','¿Llega pronto o llega tarde?','¿Se come las uñas?','¿Ordenado o desordenado?']},
+ {t:'Comer y beber',e:['¿Cuál sería tu última cena?','¿Qué es lo más raro que has comido?','¿Qué cocinas cuando quieres quedar bien?'],
+  w:['¿Tortilla con cebolla o sin cebolla?','¿Qué desayuna?','¿Le gusta el picante?','¿Pizza con piña: sí o no?','¿Cuál es su postre favorito?','¿Qué comida no soporta?','¿Café solo o con leche?','¿Sabe hacer paella?','¿La carne, poco hecha o muy hecha?','¿Moja pan en la salsa?','¿Dulce o salado?','¿Qué pide siempre en un bar?','¿Ha comido caracoles?','¿Qué plato le sale mejor?']},
+ {t:'Cuando erais pequeños',e:['¿Cómo eras de pequeño?','¿Cuál es tu primer recuerdo?','¿Qué trastada no te perdonaron?'],
+  w:['¿Cómo le llamaban de pequeño?','¿Qué quería ser de mayor?','¿Cuál era su juguete favorito?','¿A qué le tenía miedo?','¿Tuvo alguna mascota?','¿Dónde pasaba los veranos?','¿Le castigaban mucho?','¿Qué dibujos animados veía?','¿Se subía a los árboles?','¿A qué jugaba en el recreo?','¿Qué chuche le gustaba más?','¿Con quién se peleaba?','¿Quién le contaba cuentos?','¿Qué comida odiaba de niño?']},
+ {t:'Gustos y aficiones',e:['¿Qué harías con una tarde libre?','¿Qué te gustaría aprender?','¿Qué afición tuya no entiende nadie?'],
+  w:['¿Perro o gato?','¿Playa o montaña?','¿Cuál es su película favorita?','¿Qué canción canta siempre?','¿Sabe bailar?','¿De qué equipo es?','¿Cuál es su color favorito?','¿Qué ciudad le ha gustado más?','¿Toca algún instrumento?','¿Verano o invierno?','¿Cuál fue su primer concierto?','¿Colecciona algo?','¿Qué deporte ha practicado?','¿Qué juego de mesa prefiere?']},
+ {t:'Primeras veces',e:['¿De qué primera vez te acuerdas mejor?','¿Qué te costó más aprender?','¿Qué te gustaría hacer por primera vez?'],
+  w:['¿Cuál fue su primer coche?','¿Adónde fue su primer viaje en avión?','¿Cuál fue su primer trabajo?','¿Cuál fue su primer móvil?','¿Cuál fue el primer disco que compró?','¿Qué fue lo primero que aprendió a cocinar?','¿Quién le enseñó a nadar?','¿Quién le enseñó a montar en bici?','¿Cuál fue la primera película que vio en el cine?','¿Dónde vivió al irse de casa?','¿En qué se gastó su primer sueldo?','¿Cuándo vio el mar por primera vez?','¿Aprobó el carné a la primera?','¿Cuál fue su primer ordenador?']}
+];
+
+/* ---------- La chuleta ---------- */
+/* [pregunta, respuestas, la buena, dificultad (0 fácil, 1 media, 2 difícil), dato]. Todo comprobado; nada que cambie con los años */
+const QQ=[
+ ['¿Cuántas patas tiene una araña?',['Seis','Ocho','Diez'],1,0,'Ocho. Por eso no es un insecto: los insectos tienen seis.'],
+ ['¿Cuál es el planeta más grande del sistema solar?',['Saturno','Júpiter','Neptuno'],1,0,'En Júpiter cabrían más de mil Tierras.'],
+ ['¿Quién pintó «Las meninas»?',['Goya','Velázquez','El Greco'],1,0,'Velázquez, en 1656. Está en el Prado.'],
+ ['¿Cuál es el océano más grande?',['El Atlántico','El Pacífico','El Índico'],1,0,'El Pacífico ocupa casi un tercio del planeta.'],
+ ['¿Cuántas cuerdas tiene una guitarra española?',['Cinco','Seis','Siete'],1,0,''],
+ ['¿En qué año llegó el hombre a la Luna?',['En 1967','En 1969','En 1971'],1,0,'En julio de 1969, con el Apolo 11.'],
+ ['¿Cuál es el país más pequeño del mundo?',['Mónaco','El Vaticano','San Marino'],1,0,'El Vaticano no llega a medio kilómetro cuadrado.'],
+ ['¿Cuántas casillas tiene un tablero de ajedrez?',['49','64','81'],1,0,'Ocho por ocho.'],
+
+ ['¿Cuántos huesos tiene un adulto?',['186','206','226'],1,1,'Un recién nacido tiene bastantes más: muchos se sueldan al crecer.'],
+ ['¿Cuántos corazones tiene un pulpo?',['Uno','Dos','Tres'],2,1,'Dos bombean la sangre a las branquias y el tercero, al resto del cuerpo.'],
+ ['¿Cuántas teclas tiene un piano?',['76','88','96'],1,1,'52 blancas y 36 negras.'],
+ ['¿Cuánto tarda la luz del Sol en llegar a la Tierra?',['Unos 8 segundos','Unos 8 minutos','Unas 8 horas'],1,1,'Ocho minutos y veinte segundos, más o menos.'],
+ ['¿Cuántas provincias tiene España?',['48','50','52'],1,1,'Cincuenta. Ceuta y Melilla son ciudades autónomas, no provincias.'],
+ ['¿Qué comunidad autónoma tiene más provincias?',['Andalucía','Castilla y León','Castilla-La Mancha'],1,1,'Castilla y León tiene nueve. Andalucía, ocho.'],
+ ['¿Cuál es el pico más alto de la Península?',['El Aneto','El Mulhacén','El Veleta'],1,1,'El Mulhacén, en Sierra Nevada. El Teide es más alto, pero está en Tenerife.'],
+ ['¿De qué está hecho el cuerno del rinoceronte?',['De hueso','De queratina','De marfil'],1,1,'De queratina, como las uñas y el pelo.'],
+ ['¿En qué museo está el «Guernica»?',['En el Prado','En el Reina Sofía','En el Thyssen'],1,1,'En el Reina Sofía de Madrid, desde 1992.'],
+ ['¿Cómo se llamaba el caballo del Cid?',['Rocinante','Babieca','Bucéfalo'],1,1,'Rocinante era el de don Quijote y Bucéfalo, el de Alejandro Magno.'],
+ ['¿Cuántos kilómetros mide una maratón?',['40,195','42,195','44,195'],1,1,''],
+ ['¿Cuál es la capital de Australia?',['Sídney','Canberra','Melbourne'],1,1,''],
+ ['¿Cuál es la capital de Canadá?',['Toronto','Ottawa','Montreal'],1,1,''],
+ ['¿Cuál es el planeta más caliente del sistema solar?',['Mercurio','Venus','Marte'],1,1,'Venus: su atmósfera retiene el calor. Mercurio está más cerca del Sol, pero es menos caliente.'],
+ ['¿De dónde es originario el café?',['De Colombia','De Etiopía','De Brasil'],1,1,''],
+ ['¿Cuántas fichas tiene un dominó?',['24','28','32'],1,1,'Del doble blanco al doble seis.'],
+ ['¿Cuántas letras tiene el abecedario español?',['26','27','29'],1,1,'Veintisiete: la che y la elle dejaron de contarse como letras en 2010.'],
+ ['¿En qué año cayó el Muro de Berlín?',['En 1987','En 1989','En 1991'],1,1,'El 9 de noviembre de 1989.'],
+ ['¿En qué año se hundió el Titanic?',['En 1909','En 1912','En 1921'],1,1,'En abril de 1912, en su primer viaje.'],
+ ['¿Cuál es la isla más grande de España?',['Mallorca','Tenerife','Gran Canaria'],0,1,'Mallorca. Tenerife es la segunda.'],
+ ['¿De qué leche se hace el queso manchego?',['De vaca','De cabra','De oveja'],2,1,'De oveja de raza manchega.'],
+ ['¿Cuántas sinfonías compuso Beethoven?',['Siete','Nueve','Doce'],1,1,''],
+ ['¿A cuántos grados Fahrenheit se congela el agua?',['A 0','A 32','A 100'],1,1,''],
+ ['¿Qué gas hay más en el aire que respiramos?',['Oxígeno','Nitrógeno','Dióxido de carbono'],1,1,'Casi cuatro quintas partes del aire son nitrógeno.'],
+ ['¿Cuál es la provincia más grande de España?',['Badajoz','Cáceres','Ciudad Real'],0,1,'Badajoz. Cáceres es la segunda.'],
+ ['¿Quién diseñó el logotipo de Chupa Chups?',['Dalí','Picasso','Miró'],0,1,'Salvador Dalí, en 1969.'],
+ ['¿De qué color es la caja negra de un avión?',['Negra','Naranja','Amarilla'],1,1,'Naranja chillón, para encontrarla entre los restos.'],
+
+ ['¿Cuántas pesetas valía un euro?',['160,386','166,386','168,386'],1,2,''],
+ ['¿Cuántos metros mide una milla náutica?',['1.609','1.852','2.000'],1,2,'1.609 metros es la milla terrestre.'],
+ ['¿Cuántos kilos pesa una arroba castellana?',['Unos 9 y medio','Unos 11 y medio','Unos 14 y medio'],1,2,'Once kilos y medio: la cuarta parte de un quintal.'],
+ ['¿Cuántas unidades tiene una gruesa?',['100','144','200'],1,2,'Doce docenas.'],
+ ['¿Cuántos ojos tiene una abeja?',['Dos','Cinco','Ocho'],1,2,'Dos grandes a los lados y tres pequeños encima de la cabeza.'],
+ ['¿Cuántas lunas tiene Marte?',['Ninguna','Una','Dos'],2,2,'Fobos y Deimos.'],
+ ['¿Cuánto dura el embarazo de una elefanta?',['Unos 12 meses','Unos 22 meses','Unos 30 meses'],1,2,'Casi dos años: el más largo entre los mamíferos terrestres.'],
+ ['¿Cuántos años duró la guerra de los Cien Años?',['99','100','116'],2,2,'De 1337 a 1453, con treguas.'],
+ ['¿Cuál es el desierto más grande del mundo?',['El Sáhara','La Antártida','El Gobi'],1,2,'Un desierto es un sitio donde casi no llueve ni nieva, haga frío o calor.'],
+ ['¿De qué idioma viene la palabra «izquierda»?',['Del árabe','Del euskera','Del latín'],1,2,'De «ezkerra». Lo dice el diccionario de la RAE.'],
+ ['Para un botánico, ¿cuál de estas frutas es una baya?',['La fresa','El plátano','La frambuesa'],1,2,'El plátano lo es. La fresa y la frambuesa, aunque lo parezcan, no.'],
+ ['¿De qué color es la piel del oso polar, debajo del pelo?',['Blanca','Negra','Rosa'],1,2,'Negra. Y el pelo no es blanco: es transparente.'],
+ ['¿Cuántas casillas tiene el juego de la oca?',['54','63','72'],1,2,'Sesenta y tres. La última es el jardín de la oca.'],
+ ['¿A cuántos kilómetros está la Luna?',['A unos 38.000','A unos 384.000','A unos 3.840.000'],1,2,''],
+ ['¿Qué país tiene más husos horarios, contando sus territorios?',['Rusia','Estados Unidos','Francia'],2,2,'Francia tiene doce, gracias a sus territorios de ultramar.'],
+ ['¿A qué temperatura hierve el agua en la cima del Everest?',['A unos 70 grados','A 100 grados','A unos 120 grados'],0,2,'Con tan poca presión hierve mucho antes: a unos 70 grados.'],
+ ['¿Cuántos segundos tiene un día?',['64.800','86.400','108.000'],1,2,'24 horas por 3.600 segundos.'],
+ ['¿Cuántos brazos y tentáculos suma un calamar?',['Ocho','Diez','Doce'],1,2,'Ocho brazos y dos tentáculos más largos.']
+];
+
+/* ================= Red: la sala =================
+   Cada partida es una sala de Firebase con un código de cuatro letras: salas/ABCD
+     t  cuándo se creó · v  lo que tienen que pintar los móviles (texto) · j  quién lleva cada personaje · r  lo que contesta cada uno
+   La tablet manda: escribe v y borra la sala al acabar. Los móviles solo escriben su sitio en j y sus respuestas en r.
+   Sin librerías: se escucha con EventSource y se escribe con fetch. */
+const DB=window.__DB||'https://sobremesa-53712-default-rtdb.europe-west1.firebasedatabase.app';
+const Net={code:'',es:null,room:null,on:null,seen:0,ok:true,q:new Map,busy:false};
+const nurl=(p,code=Net.code)=>`${DB}/salas/${code}${p?'/'+p:''}.json`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* El método va en la dirección: así el navegador no pregunta permiso antes de cada envío y la respuesta llega antes */
+const nsend=(p,v,code)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),7000);return fetch(nurl(p,code)+'?x-http-method-override=PUT&print=silent',{method:'POST',body:JSON.stringify(v),signal:c.signal,cache:'no-store'}).finally(()=>clearTimeout(t))};
+const nget=async(p,code)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(nurl(p,code),{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('red '+r.status);return await r.json()}finally{clearTimeout(t)}};
+const netOk=x=>{if(Net.ok!==x){Net.ok=x;document.body.classList.toggle('off',!x)}};
+/* Cola de envíos: de cada sitio solo importa lo último, y si no hay cobertura se reintenta hasta que entre */
+function nput(p,v){Net.q.delete(p);Net.q.set(p,v);nflush()}
+async function nflush(){
+ if(Net.busy)return;Net.busy=true;
+ while(Net.q.size&&Net.code){
+  const[p,v]=Net.q.entries().next().value;
+  try{const r=await nsend(p,v);if(r.ok||(r.status>=400&&r.status<500&&r.status!=429)){if(!r.ok)console.warn('la base no lo admite',p,r.status);if(Net.q.get(p)===v)Net.q.delete(p);netOk(true)}else throw 0}
+  catch{netOk(false);await wait(1100)}
+ }
+ Net.busy=false;
+}
+const nset=(path,data)=>{const k=path.split('/').filter(Boolean);if(!k.length){Net.room=data;return}let o=Net.room&&typeof Net.room=='object'?Net.room:(Net.room={});for(const x of k.slice(0,-1)){if(!o[x]||typeof o[x]!='object')o[x]={};o=o[x]}const z=k.at(-1);if(data===null)delete o[z];else o[z]=data};
+function nopen(code,on){
+ if(code){nclose();Net.code=code;Net.room=null;Net.q.clear();Net.on=on}
+ if(!Net.code)return;Net.es?.close();
+ const es=Net.es=new EventSource(nurl(''));Net.seen=Date.now();
+ const put=e=>{if(Net.es!==es)return;Net.seen=Date.now();netOk(true);const{path,data}=JSON.parse(e.data);if(e.type=='patch')for(const k in data)nset(path+'/'+k,data[k]);else nset(path,data);Net.on?.()};
+ es.addEventListener('put',put);es.addEventListener('patch',put);es.addEventListener('keep-alive',()=>{Net.seen=Date.now();netOk(true)});
+ es.onerror=()=>{if(Net.es!==es)return;netOk(false);if(es.readyState==2)setTimeout(()=>Net.es===es&&nopen(),1500)};
+}
+function nclose(){Net.es?.close();Net.es=null;Net.code='';Net.room=null;Net.on=null}
+/* Un móvil que se bloquea pierde la conexión sin enterarse: al volver, o si lleva mucho callada, se abre otra */
+setInterval(()=>{if(Net.code&&!document.hidden&&Date.now()-Net.seen>45000)nopen()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Net.code&&Date.now()-Net.seen>1500)nopen()});
+addEventListener('online',()=>Net.code&&nopen());
+
+/* ================= La partida =================
+   Una sola partida para toda la tarde: mismos personajes, mismos bandos y puntos que se suman, saltando de un juego a otro.
+   La tablet (mesa) lleva la partida en S.M y publica lo que tienen que pintar los móviles. El bando no viaja nunca: cada aparato lo calcula. */
+const VERSION='2.0';
+const app=document.getElementById('app'),menu=document.getElementById('menu');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const cap=s=>s[0].toUpperCase()+s.slice(1),low=s=>s[0].toLowerCase()+s.slice(1);
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+(/^h?i(?![aeo])/i.test(String(a.at(-1)).replace(/^<[^>]+>/,''))?' e ':' y ')+a.at(-1);
+const num=k=>['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce'][k]??String(k);
+const pl=(k,a,b)=>`${k} ${k==1?a:b}`;
+const people=n=>[...Array(n).keys()];
+const seed=()=>1+Math.floor(Math.random()*2147483000),any=a=>a[Math.floor(Math.random()*a.length)];
+/* azar con semilla: la misma semilla da lo mismo en todos los aparatos */
+const rng=x=>{let a=Math.imul(x^0x5bd1e995,2654435761)>>>0;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ri=m=>Math.floor(R()*m),shuf=v=>{for(let i=v.length-1;i>0;i--){const j=ri(i+1);[v[i],v[j]]=[v[j],v[i]]}return v};for(let i=0;i<5;i++)R();return{R,ri,shuf}};
+const kOf=n=>n<6?1:n<9?2:3;
+const rolesOf=(x,n)=>{const r=Array(n).fill(0);rng(x).shuf(people(n)).slice(0,kOf(n)).forEach(i=>r[i]=1);return r};
+/* saca n cosas que no hayan salido todavía; cuando se acaban, vuelve a empezar */
+const take=(used,pool,n)=>{const out=[];let free=pool.filter(i=>!used.includes(i));while(out.length<n){if(!free.length){for(const i of pool)if(!out.includes(i)){const j=used.indexOf(i);if(j>=0)used.splice(j,1)}free=pool.filter(i=>!out.includes(i));if(!free.length)break}const i=any(free);free=free.filter(y=>y!=i);out.push(i);used.push(i)}return out};
+
+/* ---------- Estado ---------- */
+const KEY='sobremesa-v2',FRESH=()=>({scr:'home',M:null,me:null,dev:'',used:{q:[],l:[],d:[],s:[],c:[[],[],[]]}});
+let S=FRESH(),L={},hide=0,gp=0,gid='p';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const dev=()=>S.dev||(S.dev=Math.random().toString(36).slice(2,8));
+
+/* ---------- Nombres y piezas ---------- */
+/* C es la partida tal como la ve quien pinta: en la mesa, S.M; en un móvil, lo que ha publicado la mesa */
+const N=C=>C.p.length,all=C=>people(N(C)),role=C=>C.role||(C.role=rolesOf(C.x,N(C))),bads=C=>all(C).filter(i=>role(C)[i]),goods=C=>all(C).filter(i=>!role(C)[i]);
+const own=(C,i)=>C.nm?.[C.p[i]]||'';
+const nm=(C,i)=>own(C,i)?esc(own(C,i)):CH[C.p[i]][0],nN=(C,i)=>own(C,i)?nm(C,i):low(CH[C.p[i]][0]),aN=(C,i)=>own(C,i)?'a '+nm(C,i):CH[C.p[i]][0].startsWith('El ')?'al '+CH[C.p[i]][0].slice(3):'a '+low(CH[C.p[i]][0]);
+const svgT=(ci,c='')=>`<svg class="tile ${c}" viewBox="0 0 24 24" style="background:${COL[ci]}" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CH[ci][2]}</g></svg>`;
+const tile=(C,i,c='')=>svgT(C.p[i],c);
+const two=(C,i)=>`<span><b>${nm(C,i)}</b>${own(C,i)?CH[C.p[i]][0]:''}</span>`;
+const btn=(a,t,c='')=>`<button class="go ${c}" data-a="${a}">${t}</button>`;
+const lnk=(a,t)=>`<button class="lnk" data-a="${a}">${t}</button>`;
+const top=(t,a='tmenu',b='Menú')=>`<div class="top"><b>${t}</b>${a?`<button class="lnk" data-a="${a}">${b}</button>`:''}</div>`;
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const clock=(s,txt,a='clock')=>`<button class="clock" data-a="${a}:${s}"><time>${mmss(s)}</time><span>${txt}</span></button>`;
+const mk=(v,c='')=>v?`<i class="mk ${c}">${v}</i>`:'';
+const sus=(C,o={})=>`<div class="sus m">${(o.only||all(C)).map(i=>{const c=o.cls?.(i)||'',on=o.on?.includes(i);return`<${o.act?'button':'div'} ${o.act?`data-a="${o.act}:${i}" aria-pressed="${!!on}"`:''} class="${c}${on&&!o.act?' on':''}"${o.off?.(i)?' disabled':''}>${tile(C,i)}${two(C,i)}${o.badge?.(i)||''}</${o.act?'button':'div'}>`}).join('')}</div>`;
+const chips=(C,a,c='')=>`<div class="chips">${a.map(i=>`<span class="pj ${c}">${tile(C,i)}${nm(C,i)}</span>`).join('')}</div>`;
+const note=(b,t,c='')=>`<div class="note ${c}"><b>${b}</b>${t}</div>`;
+const steps=a=>`<ol class="pasos">${a.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('')}</ol>`;
+const qrsvg=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:3,scalable:true}).replace('<svg ','<svg role="img" aria-label="Código QR para entrar con el móvil" ')}catch{return''}};
+const link=code=>location.href.split('#')[0].replace(/index\.html$/,'')+'#'+code;
+
+/* ---------- La mesa: preguntar a los móviles y recoger respuestas ---------- */
+const MT=()=>S.M;
+const view=M=>JSON.stringify({x:M.x,p:M.p,nm:M.nm,s:M.s,g:!M.g?null:M.s=='start'?{id:M.g.id}:G[M.g.id].pub(M.g),a:M.a&&!M.a.off?{k:M.a.k,n:M.a.need}:null,pts:M.pts,last:M.last,h:M.hist.length,mx:M.mx,arr:M.arr,fin:M.fin});
+let lastV='';
+const pub=()=>{const M=MT();if(!M)return;const v=view(M);if(v!==lastV){lastV=v;nput('v',v)}};
+/* need: de quién se espera respuesta. nc: la pregunta no se cierra sola (En fila la cierra el anillo) */
+const ask=(need,nc)=>{const M=MT();M.ak=(M.ak||0)%999+1;M.a={k:'a'+M.ak,need,nc:!!nc};M.ans={}};
+let closing=0;
+const miss=M=>M.a?M.a.need.filter(i=>M.ans[i]==null):[];
+function answer(i,v){const M=MT();if(!M.a||!M.a.need.includes(i)||M.ans[i]===v)return false;const first=M.ans[i]==null;if(!first&&M.a.nc)return false;M.ans[i]=v;if(M.s=='play')G[M.g.id].ev?.(M,i,v);return true}
+function collect(){
+ const M=MT();if(!M?.a)return false;const r=Net.room?.r?.[M.a.k];let ch=false;
+ if(r)for(const[i,v]of Object.entries(r))if(v!=null&&M.a&&answer(+i,v))ch=true;
+ return ch;
+}
+function check(){
+ const M=MT();clearTimeout(closing);
+ if(M?.a&&!M.a.nc&&!M.a.off&&!miss(M).length){const k=M.a.k;closing=setTimeout(()=>{if(MT()?.a?.k==k){close();up()}},650)}
+}
+function close(){
+ const M=MT(),ans=M.ans||{};if(!M.a)return;M.a=null;
+ if(M.s=='role')M.s='menu';else if(M.s=='trib')tribEnd(M,ans);else if(M.s=='fin')betEnd(M,ans);else if(M.s=='play')G[M.g.id].done(M,ans);
+}
+/* algo ha cambiado en la mesa: guardar, publicar y pintar */
+const up=()=>{check();save();pub();draw(true)};
+const upTop=()=>{check();save();pub();draw()};
+function onRoomT(){
+ const M=MT();if(!M)return;let ch=false;
+ const j=Net.room?.j||{};
+ for(const ci of people(12)){const e=j[ci],w=e?String(e).split('|').slice(1).join('|').trim().slice(0,14):'';if(e){if(M.s=='lobby'&&!M.in.includes(ci)){M.in.push(ci);M.np=M.np.filter(x=>x!=ci);ch=true}if((M.nm[ci]||'')!=w){if(w)M.nm[ci]=w;else delete M.nm[ci];ch=true}if(M.np.includes(ci)){M.np=M.np.filter(x=>x!=ci);ch=true}}
+  else if(M.s=='lobby'&&M.in.includes(ci)&&!M.np.includes(ci)){M.in=M.in.filter(x=>x!=ci);delete M.nm[ci];ch=true}}
+ if(collect())ch=true;
+ if(ch)up();
+}
+const noPh=(C,i)=>C.np?.includes(C.p[i]);
+/* cuántos han contestado, quién falta y cómo contesta quien no tiene móvil */
+const prog=(M,verbo)=>{if(!M.a)return'';const m=miss(M),d=M.a.need.length-m.length,sin=m.filter(i=>noPh(M,i));
+ return`<div class="prog"><p><b>${d} de ${M.a.need.length}</b> ${verbo}</p><div class="tiles">${M.a.need.map(i=>`<span class="${M.ans[i]!=null?'on':''}" title="${nm(M,i)}">${tile(M,i)}</span>`).join('')}</div>${sin.map(i=>`<button class="go alt sm" data-a="emb:${i}">Sin móvil: ${nm(M,i)} contesta aquí</button>`).join('')}${d&&!M.a.nc&&m.length?lnk('force',m.length<4?`Seguir sin esperar ${join(m.map(i=>aN(M,i)))}`:'Seguir sin esperar a los que faltan'):''}</div>`};
+
+/* ---------- El tribunal: igual para todos los juegos ---------- */
+function trib(M){const mx=G[M.g.id].max?G[M.g.id].max(M):kOf(N(M));if(!mx)return cut(M,[]);M.s='trib';M.mx=mx;ask(all(M))}
+const votes=(n,ans)=>{const v=Array(n).fill(0);Object.values(ans).forEach(s=>String(s).split('.').filter(x=>/^\d+$/.test(x)).forEach(j=>{if(j<n)v[j]++}));return v};
+/* los más votados, hasta mx. Con un empate en el corte, esos se libran: en la duda, fuera */
+const most=(v,mx,min)=>{const o=people(v.length).sort((a,b)=>v[b]-v[a]||a-b),cutv=v[o[mx]]??0;return o.slice(0,mx).filter(i=>v[i]>=min&&v[i]>cutv)};
+function tribEnd(M,ans){const v=votes(N(M),ans);cut(M,most(v,M.mx,N(M)<6?1:2),v)}
+/* fin de un juego: se cuentan los encerrados, pero no se dice quiénes eran. Los puntos se guardan en secreto */
+function cut(M,arr,v){
+ const g=G[M.g.id],r=role(M),A=arr.filter(i=>r[i]).length;M.last=g.pts(M,arr,A);M.pts=M.pts.map((x,i)=>x+M.last[i]);
+ if(g.claims)for(const c of g.claims(M,arr))M.clm.push(c);
+ M.hist.push({g:M.g.id,arr,c:A,mx:M.mx||kOf(N(M))});M.arr=arr;M.vt=v||null;M.s='cut';M.a=null;M.t=Date.now();
+}
+/* reparto normal: quien se queda dentro, nada; los de la casa, 1 y 1 más por infiltrado encerrado; los infiltrados, lo que diga el juego */
+const share=(M,arr,A,bad)=>all(M).map(i=>arr.includes(i)?0:role(M)[i]?bad(i):1+A);
+const chap=M=>M.hist.slice(M.h0||0);
+const board=M=>chap(M).length?`<div class="piz"><h3>La pizarra</h3>${chap(M).map((h,j)=>`<p><b>${j+1}. ${G[h.g].name}</b>${h.arr.length?`Encerrados: ${join(h.arr.map(i=>nN(M,i)))}. ${h.c?(h.c==1?'Uno era infiltrado':cap(num(h.c))+' eran infiltrados'):'Ninguno era infiltrado'}.`:'No encerrasteis a nadie.'}</p>`).join('')}</div>`:'';
+/* La última apuesta: los de la casa, BA puntos por cada infiltrado que adivinen; el infiltrado que no esté entre los más señalados, BI */
+const BA=2,BI=3;
+const goFin=(M,re,bet)=>{M.re=re;M.s='fin';M.g=null;M.a=null;M.mx=kOf(N(M));M.bet=null;if(bet&&chap(M).length){M.fin=0;ask(all(M))}else M.fin=1};
+function betEnd(M,ans){
+ const r=role(M),v=votes(N(M),ans),out=most(v,kOf(N(M)),1),g=i=>String(ans[i]??'').split('.').filter(x=>/^\d+$/.test(x)&&r[+x]).length;
+ M.bet={v,out,w:all(M).map(i=>r[i]?(out.includes(i)?0:BI):BA*g(i))};M.pts=M.pts.map((x,i)=>x+M.bet.w[i]);M.fin=1;
+}
+const goGame=(M,id)=>{M.g={id};M.a=null;M.s='start';M.arr=null;M.last=null;M.vt=null};
+
+/* ---------- Pantallas de la mesa ---------- */
+const T={
+ lobby:M=>{const inn=M.in;return`${top('Entrad con el móvil','quit','Salir')}<div class="qr">${qrsvg(link(M.code))}<div><p class="big">Apuntad con la cámara. Si no, abrid <b>${esc(link('').replace(/^https?:\/\//,'').replace(/[/#]+$/,''))}</b> y poned:</p><p class="code">${M.code}</p></div></div><h3>${inn.length?`Ya estáis ${inn.length}`:'Cada uno elige su personaje en su móvil'}</h3><div class="cast lob">${people(12).map(ci=>{const on=inn.includes(ci);return`<button data-a="seat:${ci}" aria-pressed="${on}">${svgT(ci)}<span><b>${on&&M.nm[ci]?esc(M.nm[ci]):CH[ci][0]}</b>${on?M.np.includes(ci)?'Sin móvil':M.nm[ci]?CH[ci][0]:'Dentro':'Libre'}</span></button>`}).join('')}</div><p class="sub">¿Alguien sin móvil? Tocad aquí su personaje: contestará en esta pantalla.</p><button class="go r" data-a="deal"${inn.length<3?' disabled':''}>${inn.length<3?'Hacen falta tres, por lo menos':`Estamos todos: somos ${inn.length}`}</button>`},
+ role:M=>`${top('El reparto')}<h1>Mirad vuestro bando</h1><p class="big">Os ha salido en el móvil. Es para toda la partida, así que no se lo digáis a nadie.</p><div class="vs"><div class="note"><b class="num">${N(M)-kOf(N(M))}</b><strong>De la casa</strong>No sabéis en quién confiar.</div><div class="note dark"><b class="num">${kOf(N(M))}</b><strong>${kOf(N(M))>1?'Infiltrados':'Infiltrado'}</strong>${kOf(N(M))>1?'Se conocen entre ellos.':'Va por libre.'}</div></div>${prog(M,'lo han visto')}`,
+ menu:M=>`${top(M.hist.length?'¿Y ahora?':'¿Por dónde empezamos?')}<h2>Elegid ${M.hist.length?'el siguiente':'un'} juego</h2><div class="juegos">${GIDS.map(id=>{const g=G[id],ya=M.hist.filter(h=>h.g==id).length;return`<button data-a="pick:${id}">${g.post()}<span><b>${g.name}</b>${g.corto}<small>${g.dur}${ya?` · jugado${ya>1?` ${ya} veces`:''}`:''}</small></span></button>`}).join('')}</div>${board(M)}${M.hist.length?`<p class="big">Los puntos se van sumando en secreto: cada uno ve los suyos en el móvil.</p>${btn('fin','Final de la partida: se descubre todo','r')}${chap(M).length?btn('nuevos','Bandos nuevos, con los mismos puntos','alt'):''}`:''}`,
+ start:M=>{const g=G[M.g.id];return`${top(g.name)}<div class="ini"><div class="poster">${g.post()}</div><div><h1>${g.name}</h1><p class="big">${g.tag}</p></div></div>${steps(g.pasos)}<div class="note dark"><b>Los infiltrados</b>${g.pubInf}</div>${g.modos?`<div class="dos">${g.modos.map((m,j)=>btn('begin:'+j,m,'r')).join('')}</div>`:btn('begin','¡A jugar!','r')}${btn('guia:'+M.g.id,'Explicádmelo paso a paso','alt')}${lnk('tomenu','Elegir otro')}`},
+ play:M=>G[M.g.id].table(M),
+ trib:M=>{const g=G[M.g.id],L=g.badge;return`${top('El tribunal')}<h1>¿A quién encerráis?</h1><p class="big">${g.antes||''} Debatid lo que haga falta y votad en el móvil: hasta ${num(M.mx).replace('uno','una')} ${M.mx==1?'persona':'personas'}. Se encierra a los más votados.</p>${L?`${sus(M,{badge:i=>L(M,i)})}<p class="sub">${g.badgeT}</p>`:''}${g.recap?.(M)||''}${prog(M,'han votado')}`},
+ cut:M=>{const h=M.hist.at(-1),n=h.arr.length,k=kOf(N(M)),full=h.c==k;return`${top(G[h.g].name+': el resultado')}${n?`<p class="big">Se ${n>1?'quedan':'queda'} dentro…</p>${chips(M,h.arr,'xl pop')}<p class="who verdict ${h.c?'':'bad'}">${h.c?(h.c==n&&n>1?`¡${n==2?'Los dos':'Los '+num(n)} eran infiltrados!`:h.c==1?(n==1?'¡Era infiltrado!':'Uno era infiltrado'):`${cap(num(h.c))} eran infiltrados`):n==1?'No era infiltrado':'Ninguno era infiltrado'}</p>${n>1&&h.c&&h.c<n?`<p class="big late">No os digo ${h.c>1?'quiénes':'quién'}: queda apuntado en la pizarra, y os servirá en los siguientes juegos.</p>`:''}`:`<p class="who">Nadie se queda dentro</p><p class="big">${h.g=='c'&&!M.vt?'No habéis abierto ningún candado: sin esposas no hay detenidos.':'No hubo votos suficientes o hubo empate. En la duda, fuera.'}</p>`}${M.vt?`<h3>Los votos</h3>${bars(M,M.vt,h.arr)||'<p>Nadie ha señalado a nadie.</p>'}`:''}${note('Los puntos ya están apuntados','Cada uno ve los suyos en el móvil. Quien se ha quedado dentro no suma en este juego. Y ahora, todos otra vez a la mesa.')}${full?`<p class="big">${k>1?'Habéis pillado a todos':'Lo habéis pillado'}, así que ya no hay secreto. Se reparten bandos nuevos y los puntos siguen.</p>${btn('repart','Repartir bandos nuevos','r')}${btn('fin','Final de la partida: ver los puntos','alt')}`:`${btn('tomenu','Elegir el siguiente juego','r')}${btn('fin','Final de la partida: se descubre todo','alt')}`}`},
+ fin:M=>{const b=bads(M),f=M.fin,cl=M.clm,k=b.length,hd=top(M.re?'Bandos nuevos':'Final de la partida');
+  if(f==0)return`${hd}<h1>¿Quiénes ${k>1?'eran':'era'}?</h1><p class="big">Última apuesta, en el móvil: señalad ${k>1?`a los ${num(k)} que creáis`:'a quien creáis'}. Cada acierto, ${num(BA)} puntos. Y el infiltrado que no esté entre los más señalados se lleva ${num(BI)}.</p>${board(M)}${prog(M,'han apostado')}${lnk('tomenu','Todavía no: otro juego')}`;
+  if(f==1)return`${hd}<p class="big">${k>1?'Los infiltrados eran':'El infiltrado era'}…</p>${chips(M,b,'xl verdict')}<div class="late">${M.bet?`<h3>A quién señalabais</h3>${bars(M,M.bet.v,b)||'<p>A nadie.</p>'}`:''}${cl.length?`<h3>El informe</h3><p>Estas misiones de Tirar de la lengua dicen que están cumplidas. Que cuenten cómo. Si la mesa no se lo cree, tocadla y se quita.</p>${cl.map((c,j)=>`<button class="clm" data-a="clm:${j}" aria-pressed="${!c.no}">${tile(M,c.i)}<span><b>${nm(M,c.i)}</b>${c.t}</span><em>${c.no?'Quitada':'+'+c.v}</em></button>`).join('')}`:''}${M.re?btn('redeal','Repartir bandos nuevos','r'):btn('finn','Ver los puntos','r')}</div>`;
+  const o=all(M).sort((a,b)=>M.pts[b]-M.pts[a]||a-b),w=o.filter(i=>M.pts[i]==M.pts[o[0]]),rl=!M.h0;
+  return`${hd}<div class="ini"><div class="poster">${POSTER(rl?(w.some(i=>role(M)[i])?'inf':'ok'):'')}</div><div><p class="big">${w.length>1?'Ganan':'Gana'}…</p><p class="who pop">${join(w.map(i=>nm(M,i)))}</p></div></div><ol class="rank fin">${o.map(i=>`<li class="${rl&&role(M)[i]?'inf':''}"><b>${M.pts[i]}</b><span>${nm(M,i)}<small>${rl?(role(M)[i]?'Infiltrado':'De la casa'):own(M,i)?CH[M.p[i]][0]:''}</small></span></li>`).join('')}</ol>${btn('rematch','Otra partida, los mismos','r')}${btn('quit','Terminar','alt')}`}
+};
+
+/* ---------- Pantallas de cada móvil ---------- */
+/* P es lo que sabe ese móvil: la partida (C), quién es (i), de qué bando (inf) y su estado de pantalla (L) */
+const isInf=P=>!!role(P.C)[P.i],mates=P=>bads(P.C).filter(i=>i!=P.i);
+const need=P=>!!P.C.a&&P.C.a.n.includes(P.i);
+const tapa=(t,b,sub='Que no lo vea nadie.')=>`<div class="tapa"><p class="big">${t}</p><p>${sub}</p>${btn('p:open',b)}</div>`;
+const mira=(t='Mira la tablet',s='')=>`<div class="mira"><p class="who">${t}</p>${s?`<p class="big">${s}</p>`:''}</div>`;
+const card=P=>{const m=mates(P),k=bads(P.C).length;return isInf(P)?`<h2>Eres infiltrado</h2><p class="big">Toda la partida. Que no se note.</p>${m.length?note(m.length>1?'Tus compinches':'Tu compinche',join(m.map(i=>nm(P.C,i)))):note('Vas por libre','Eres el único infiltrado de la mesa.')}${note('Qué ganas','En cada juego tienes ventaja o un encargo. Si no te encierran, te llevas más puntos que nadie.')}`
+ :`<h2>Eres de la casa</h2><p class="big">Toda la partida. Dilo, que no te van a creer.</p>${note('Entre vosotros',k>1?`Hay ${num(k)} infiltrados y se conocen entre ellos.`:'Hay un infiltrado.')}${note('Qué ganas','Un punto en cada juego en que no te encierren, y uno más por cada infiltrado que esté dentro.')}`};
+const pts1=P=>`<div class="mis"><b>${P.C.pts[P.i]}</b><span>Tus puntos. Solo los ves tú.</span></div>`;
+/* papeleta: marcar a varios y enviar; se puede cambiar mientras no hayan votado todos */
+const ballot=(P,t,s,v,d)=>{const sel=P.L.sel||(P.L.sel=P.sent&&P.sent!='-'?String(P.sent).split('.').map(Number):[]);
+ if(P.sent!=null&&!P.L.edit)return`${mira(d,P.sent=='-'?'A nadie.':cap(join(String(P.sent).split('.').map(i=>nm(P.C,+i))))+'.')}${btn('p:edit','Cambiarlo','alt')}`;
+ return`<h2>${t}</h2><p class="big">${s}</p>${sus(P.C,{only:others(P),act:'p:tog',on:sel})}<div class="pie">${sel.length?btn('p:vote',`${v} ${join(sel.map(i=>v=='Votar'?aN(P.C,i):nN(P.C,i)))}`):btn('p:send:-','A nadie','alt')}</div>`};
+const PH={
+ lobby:P=>mira('Estás dentro','Cuando estéis todos, lo decís en la tablet y te saldrá tu bando.'),
+ role:P=>P.sent!=null?mira('Guárdalo bien','En cuanto lo hayan visto todos, elegís juego en la tablet.'):P.L.open?`${card(P)}${btn('p:send:1','Ya lo he visto')}`:tapa('Aquí está tu bando para toda la partida.','Ver mi bando'),
+ menu:P=>`${mira('Elegid juego','En la tablet.')}${P.C.h?pts1(P):''}`,
+ start:P=>{const g=G[P.C.g.id];return`<p class="big">Ahora toca</p><h2>${g.name}</h2>${steps(g.pasos)}${P.L.open?note(isInf(P)?'Tu encargo':'Lo tuyo',isInf(P)?g.inf:g.bue):btn('p:open','Ver qué me toca a mí','alt')}`},
+ play:P=>G[P.C.g.id].phone(P),
+ trib:P=>need(P)?ballot(P,'¿A quién encierras?',`Hasta ${num(P.C.mx).replace('uno','una persona')}.`,'Votar','Votado'):mira('El tribunal','Mira la tablet.'),
+ cut:P=>{const inn=P.C.arr?.includes(P.i),v=P.C.last?.[P.i]||0;return`${mira(inn?'Te han encerrado':'Estás libre',inn?'En este juego no sumas.':`Sumas ${pl(v,'punto','puntos')}.`)}${pts1(P)}`},
+ fin:P=>{const f=P.C.fin;if(f==0)return need(P)?ballot(P,'¿Quiénes eran?',`Señala ${P.C.mx>1?`hasta ${num(P.C.mx)}`:'a uno'}. ${isInf(P)?'Disimula: tú ya lo sabes.':`Cada acierto, ${num(BA)} puntos.`}`,'Apostar por','Apostado'):mira('El final','Mira la tablet.');
+  if(f==1)return mira('Se descubre todo','Mira la tablet.');const pt=P.C.pts,v=pt[P.i],pos=1+pt.filter(x=>x>v).length;return mira(pos==1?'¡Has ganado!':`Quedas ${pos}.º`,`Con ${pl(v,'punto','puntos')}.`)}
+};
+/* lo que pinta un móvil. Sirve también en la tablet, para quien juega sin móvil */
+const phoneHtml=P=>`<div class="yo">${tile(P.C,P.i)}<b>${nm(P.C,P.i)}</b>${['role','lobby'].includes(P.C.s)?'':lnk('p:bando',P.L.bando?'Ocultar':'Mi bando')}</div>${P.L.bando?card(P):PH[P.C.s](P)}`;
+const stage=C=>[C.x,C.s,C.g?.id,C.g?.r,C.g?.st,C.a?.k,C.h].join('|');
+/* quién soy yo ahora mismo: un móvil o alguien sin móvil en la tablet */
+function me(){
+ if(S.scr=='emb'){const M=MT(),C={...JSON.parse(view(M)),role:role(M)};const k=stage(C);if(L.k!=k)L={k};return{C,i:S.emb,L,emb:1,sent:M.ans?.[S.emb],send:v=>{answer(S.emb,v);S.scr='mesa';L={};upTop()}}}
+ const r=Net.room;if(!r||!r.v||!S.me)return null;let C;try{C=JSON.parse(r.v)}catch{return null}
+ const k=stage(C);if(L.k!=k){const b=L.k&&C.a;L={k};if(b&&C.a.n.includes(C.p.indexOf(S.me.ci)))try{navigator.vibrate?.(70)}catch{}}
+ const i=C.s=='lobby'?0:C.p.indexOf(S.me.ci);if(C.s=='lobby')C.p=[S.me.ci];if(S.me.name&&C.s=='lobby')C.nm={[S.me.ci]:S.me.name};
+ return{C,i,L,sent:L.sent??(C.a?r.r?.[C.a.k]?.[i]:null)??null,send:v=>{L.sent=v;L.edit=0;nput('r/'+C.a.k+'/'+i,v);draw(true)}};
+}
+
+/* ---------- Pantallas ---------- */
+const V={
+ home:()=>{const M=S.M,me=S.me;return`<div class="brand">${ICON(72)}<div><h1>${APP}</h1><p>Juegos de mesa con infiltrados</p></div></div>${M?btn('go:mesa','Seguir la partida','r'):''}${me&&!M?btn('go:tel','Volver a la partida','r'):''}${btn('new',M?'Empezar otra partida':'Empezar una partida',M?'alt':'r')}${btn('go:join','Entrar con un código',M||me?'alt':'')}<div class="note"><b>Cómo va</b>Una pantalla en el centro y cada uno con su móvil. Os reparte los bandos y vais saltando de un juego a otro: los infiltrados son los mismos toda la partida y los puntos se suman.</div>${btn('guia:p','Cómo se juega la partida','alt')}<h3>Los juegos, explicados</h3><div class="juegos">${GIDS.map(id=>`<button data-a="guia:${id}">${G[id].post()}<span><b>${G[id].name}</b>${G[id].tag}</span></button>`).join('')}</div><p class="sub"><a href="suelto.html">Juegos sueltos, sin conexión entre móviles</a> · Versión ${VERSION}</p>`},
+ join:()=>`${top('Entrar con el móvil','go:home','Volver')}<h2>¿Qué código tenéis?</h2><p class="big">Son cuatro letras. Están en la pantalla de la mesa.</p><form id="f"><input class="in codein" id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de la partida"><p id="err" role="alert"></p><button class="go">Entrar</button></form>`,
+ who:()=>{const r=Net.room;if(!r)return`${top('Partida '+Net.code,'leave','Salir')}<h2>Buscando la mesa…</h2><p class="big">Un momento.</p>`;let C={};try{C=JSON.parse(r.v)}catch{}const lob=C.s=='lobby',j=r.j||{},L0=lob?people(12):C.p||[];
+  return`${top('Partida '+Net.code,'leave','Salir')}<h2>¿Quién eres?</h2><p class="big">${lob?'Pon tu nombre y elige personaje.':'La partida ya ha empezado: toca el tuyo para volver a entrar.'}</p>${lob?`<input class="in" id="nom" maxlength="14" placeholder="Tu nombre (si quieres)" autocomplete="off" value="${esc(S.me?.name||'')}" aria-label="Tu nombre">`:''}<p id="err" role="alert">${L.err||''}</p><div class="cast">${L0.map(ci=>{const e=j[ci],mio=e&&String(e).startsWith(dev()+'|'),ocu=e&&!mio;return`<button data-a="iam:${ci}"${lob&&ocu?' disabled':''}>${svgT(ci)}<span><b>${C.nm?.[ci]&&!lob?esc(C.nm[ci]):CH[ci][0]}</b>${lob&&ocu?'Cogido':CH[ci][1]}</span></button>`}).join('')}</div>`},
+ tel:()=>{const P=me();if(!P||P.i<0){const gone=Net.room===null&&Net.seen&&L.loaded;return`<div class="yo">${S.me?svgT(S.me.ci):''}<b>${S.me?esc(S.me.name||CH[S.me.ci][0]):''}</b>${lnk('leave','Salir')}</div>${gone?mira('Partida terminada','La mesa la ha cerrado.')+btn('leave','Volver al inicio','alt'):mira('Conectando…','Si tarda, comprueba la wifi.')}`}return phoneHtml(P)},
+ emb:()=>{const P=me();return`<div class="tapaemb">${L.pasa?phoneHtml(P):`<section class="cover"><p class="big">Pasad la pantalla a</p><p class="who">${nm(P.C,P.i)}</p><p class="big">Los demás, a mirar al techo.</p>${btn('pasa',`Soy ${nN(P.C,P.i)}, nadie mira`)}</section>`}${lnk('unemb','Volver a la mesa')}</div>`},
+ mesa:()=>T[S.M.s](S.M),
+ guia:()=>{const g=GUIA[gid],n=g.length,i=Math.min(gp,n-1);return`<div class="guia"><div class="top"><b>${gid=='p'?'La partida':G[gid].name}</b>${lnk('gend','Cerrar')}</div><section>${g[i]()}</section><div class="snav"><button class="go alt" data-a="gp:-1"${i?'':' disabled'}>Atrás</button><i>${i+1} de ${n}</i>${i<n-1?btn('gp:1','Siguiente'):btn('gend','Entendido')}</div></div>`}
+};
+
+/* ---------- Acciones ---------- */
+const go=(scr)=>{S.scr=scr;L={};save();draw()};
+let back='home';
+const freshM=(code,from)=>({code,x:seed(),p:[],in:from?.in||[],nm:from?.nm||{},np:from?.np||[],s:'lobby',g:null,a:null,ak:from?.ak||0,ans:{},pts:[],last:null,hist:[],clm:[],mx:0,arr:null,vt:null,fin:0,t:Date.now()});
+async function newRoom(b){
+ if(b){b.disabled=true;b.textContent='Poniendo la mesa…'}
+ let code='';
+ for(let k=0;k<6&&!code;k++){const c=people(4).map(()=>any([...'BCDFGHJKLMNPRSTVWXZ'])).join('');try{const t=await nget('t',c);if(t==null||Date.now()-t>864e5)code=c}catch{break}}
+ if(!code){if(b){b.disabled=false;b.textContent='No hay conexión. Probar otra vez'}return}
+ if(S.M)nsend('',null,S.M.code).catch(()=>{});
+ S.M=freshM(code);S.me=null;lastV=view(S.M);
+ try{const r=await nsend('',{t:{'.sv':'timestamp'},v:lastV},code);if(!r.ok)throw 0}catch{S.M=null;if(b){b.disabled=false;b.textContent='No hay conexión. Probar otra vez'}return}
+ listenT();go('mesa');
+}
+const listenT=()=>nopen(S.M.code,()=>{const M=MT();if(!M)return;if(Net.room===null||!Net.room?.v){/* alguien ha borrado la sala: se vuelve a poner */if(Net.room===null||!Net.room.t)nsend('',{t:{'.sv':'timestamp'},v:view(M)},M.code).catch(()=>{});return}if(Net.room.v!==view(M))lastV='';pub();onRoomT()});
+function listenP(code){nopen(code,()=>{if(Net.room)L.loaded=1;else L.loaded=1;
+ if(S.scr=='tel'){const r=Net.room;if(r&&S.me){let C={};try{C=JSON.parse(r.v)}catch{}const e=r.j?.[S.me.ci];/* otro móvil se ha quedado con mi personaje */if(e&&!String(e).startsWith(dev()+'|')){L={err:`${CH[S.me.ci][0]} ya lo lleva otro móvil.`};S.scr='who'}else if(!e&&C.s=='lobby'){if(!Net.q.size){S.scr='who'}}}}
+ draw(true)})}
+async function enter(code,er){
+ code=(code||'').toUpperCase().replace(/[^A-Z]/g,'');const bad=t=>{const e=document.getElementById('err');if(e)e.textContent=t};
+ if(code.length!=4)return bad('Son cuatro letras. Miradlo en la tablet.');
+ try{const t=await nget('t',code);if(t==null)return bad('No encuentro esa partida. Mirad el código en la tablet.')}catch{return bad('No hay conexión. Comprueba la wifi y prueba otra vez.')}
+ S.me={...(S.me||{}),code,ci:S.me?.code==code?S.me.ci:-1};S.scr=S.me.ci>=0?'tel':'who';L={};save();listenP(code);draw();
+}
+const A={
+ go(s){if(s=='mesa'&&S.M&&Net.code!=S.M.code)listenT();if(s=='tel'&&S.me&&Net.code!=S.me.code)listenP(S.me.code);go(s)},
+ new(b){if(S.M){menu.innerHTML=`<h2>¿Empezar de cero?</h2><p class="big">La partida que tenéis en marcha se borra.</p>${btn('newok','Empezar otra','r')}${btn('close','Seguir con la de ahora','alt')}`;return menu.showModal()}newRoom(b)},
+ newok(b){newRoom(b).then(()=>menu.close())},
+ close(){menu.close()},
+ seat(ci){const M=MT();if(M.in.includes(ci)){if(M.np.includes(ci)){M.in=M.in.filter(x=>x!=ci);M.np=M.np.filter(x=>x!=ci);up()}else{menu.innerHTML=`<h2>${M.nm[ci]?esc(M.nm[ci]):CH[ci][0]}</h2><p class="big">Ha entrado con su móvil.</p>${btn('kick:'+ci,'Quitar de la partida','r')}${btn('close','Dejarlo','alt')}`;menu.showModal()}}else{M.in.push(ci);M.np.push(ci);up()}},
+ kick(ci){const M=MT();menu.close();M.in=M.in.filter(x=>x!=ci);delete M.nm[ci];if(Net.room?.j)delete Net.room.j[ci];nput('j/'+ci,null);up()},
+ deal(){const M=MT();M.p=M.in.slice().sort((a,b)=>a-b);M.x=seed();M.role=null;M.role=rolesOf(M.x,N(M));M.pts=Array(N(M)).fill(0);M.hist=[];M.h0=0;M.re=0;M.bet=null;M.clm=[];M.s='role';ask(all(M));upTop()},
+ force(){close();upTop()},
+ tomenu(){if(menu.open)menu.close();const M=MT();M.s='menu';M.g=null;M.a=null;upTop()},
+ pick(id){goGame(MT(),id);upTop()},
+ begin(m){sound();const M=MT(),g=G[M.g.id];M.g=g.start(M,typeof m=='number'?m:0);M.s='play';M.a=null;g.enter?.(M);upTop()},
+ next(){const M=MT();G[M.g.id].next(M);upTop()},
+ x(...a){const M=MT();G[M.g.id].act?.(M,...a)!==false&&up()},
+ fin(){if(menu.open)menu.close();const M=MT(),h=chap(M).at(-1);goFin(M,0,!(h&&h.c==kOf(N(M))));upTop()},
+ nuevos(){if(menu.open)menu.close();goFin(MT(),1,true);upTop()},repart(){const M=MT();if(M.clm.length){goFin(M,1);upTop()}else A.redeal()},
+ /* bandos nuevos con los mismos puntos: la pizarra y el informe empiezan de cero */
+ redeal(){const M=MT();M.x=seed();M.role=rolesOf(M.x,N(M));M.clm=[];M.h0=M.hist.length;M.re=0;M.bet=null;M.g=null;M.s='role';ask(all(M));upTop()},
+ finn(){const M=MT();M.fin++;upTop()},
+ clm(j){const M=MT(),c=M.clm[j];c.no=!c.no;M.pts[c.i]+=c.no?-c.v:c.v;up()},
+ rematch(){const M=MT(),F=freshM(M.code,M);F.in=M.p.slice();S.M=F;up();A.deal()},
+ quit(){menu.innerHTML=`<h2>¿Terminar la partida?</h2><p class="big">Se borra de internet y los móviles se desconectan.</p>${btn('quitok','Terminar','r')}${btn('close','Seguir jugando','alt')}`;menu.showModal()},
+ quitok(){menu.close();const c=S.M?.code;nclose();if(c)nsend('',null,c).catch(()=>{});S.M=null;go('home')},
+ emb(i){S.emb=i;S.scr='emb';L={};draw()},unemb(){S.scr='mesa';L={};draw()},pasa(){L.pasa=1;draw()},
+ tmenu(){const M=MT();hold();menu.innerHTML=`<h2>Menú</h2>${btn('guia:'+(M.g?.id||'p'),'Cómo se juega')}${btn('qr','Ver el código para entrar')}${M.hist.length?btn('piz','La pizarra','alt'):''}${M.g&&M.s!='cut'?btn('tomenu','Dejar este juego sin puntuar','alt'):''}${M.hist.length&&M.s!='fin'?btn('fin','Ir al final de la partida','alt'):''}${chap(M).length&&M.s!='fin'?btn('nuevos','Bandos nuevos, con los mismos puntos','alt'):''}${btn('quit2','Terminar la partida','alt')}${btn('close','Seguir jugando','alt')}`;menu.showModal()},
+ quit2(){menu.close();A.quit()},
+ qr(){const M=MT();menu.innerHTML=`<h2>Entrad con el móvil</h2><div class="qr">${qrsvg(link(M.code))}<p class="code">${M.code}</p></div><p>Si a alguien se le apaga el móvil, puede volver a entrar con otro y elegir su personaje.</p>${btn('close','Cerrar')}`;menu.scrollTop=0},
+ piz(){menu.innerHTML=`${board(MT())}${btn('close','Cerrar')}`;menu.scrollTop=0},
+ guia(id){if(menu.open)menu.close();back=S.scr=='guia'?back:S.scr;gid=id;gp=0;S.scr='guia';draw()},
+ gp(d){gp=Math.max(0,Math.min(GUIA[gid].length-1,gp+d));draw()},
+ gend(){S.scr=back;draw();hold(1)},
+ clock(s,b){run(b,s)},pose(s,b){pose(b)},
+ leave(){if(S.me&&S.scr=='tel'&&Net.room){let C={};try{C=JSON.parse(Net.room.v)}catch{}if(C.s=='lobby'&&S.me.ci>=0)nsend('j/'+S.me.ci,null,S.me.code).catch(()=>{})}nclose();S.me=null;go('home')},
+ iam(ci){const e=Net.room?.j?.[ci];const nom=(document.getElementById('nom')?.value??S.me?.name??'').replace(/[|]/g,'').trim().slice(0,14);let C={};try{C=JSON.parse(Net.room.v)}catch{}if(C.s=='lobby'){const old=S.me?.ci;if(old>=0&&old!=ci&&String(Net.room?.j?.[old]||'').startsWith(dev()+'|'))nput('j/'+old,null)}const name=C.s=='lobby'?nom:C.nm?.[ci]||'';S.me={code:Net.code,ci,name};if(!Net.room.j)Net.room.j={};Net.room.j[ci]=dev()+'|'+name;nput('j/'+ci,dev()+'|'+name);sound();go('tel')},
+ /* lo que se toca en un móvil (o en la tablet, para quien no tiene) */
+ p(w,...a){const P=me();if(!P)return;
+  if(w=='open')L.open=1;else if(w=='bando'){L.bando=!L.bando}else if(w=='edit'){L.edit=1;L.sel=null}
+  else if(w=='tog'){const s=L.sel||(L.sel=[]),j=s.indexOf(a[0]),mx=P.C.s!='play'?P.C.mx:G[P.C.g.id].mx?.(P.C)??1;if(j>=0)s.splice(j,1);else{if(s.length>=mx){if(mx>1)return;s.pop()}s.push(a[0])}}
+  else if(w=='vote'){if(L.sel?.length)return P.send(L.sel.join('.'))}
+  else if(w=='send')return P.send(a[0]);
+  else if(w=='g'){if(G[P.C.g.id].pact(P,...a)===false)return}
+  draw(true)}
+};
+
+/* ---------- Relojes y sonido ---------- */
+let ck=0,ac;
+const beep=(f=520,v=.18)=>{try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type='square';o.frequency.setValueAtTime(f,n);o.frequency.setValueAtTime(f*.75,n+.25);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+.8);o.connect(g).connect(ac.destination);o.start();o.stop(n+.8)}catch{}};
+const sound=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
+function run(b,s){
+ const was=b.dataset.on,t=b.querySelector('time'),l=b.querySelector('span');clearInterval(ck);b.classList.remove('end');delete b.dataset.on;t.textContent=mmss(s);if(was){l.textContent='Tocad para empezar';return}sound();
+ const end=Date.now()+s*1000;b.dataset.on=1;l.textContent='En marcha';
+ ck=setInterval(()=>{if(!b.isConnected)return clearInterval(ck);const q=Math.max(0,Math.ceil((end-Date.now())/1000));t.textContent=q?mmss(q):'¡Ya!';if(!q){clearInterval(ck);b.classList.add('end');delete b.dataset.on;l.textContent='Se acabó';beep()}},200);
+}
+/* gesto: tres, dos, uno, ¡ya!, y cinco segundos de estatua */
+function pose(b){
+ if(b.dataset.on)return;sound();clearInterval(ck);b.classList.remove('end');b.dataset.on=1;
+ const t=b.querySelector('time'),l=b.querySelector('span'),q=[['3','Preparados'],['2','Preparados'],['1','Preparados'],['¡Ya!','Quietos'],['4','Quietos'],['3','Quietos'],['2','Quietos'],['1','Quietos'],['Fin','Ya podéis moveros']];let i=0;
+ const st=()=>{if(!b.isConnected)return clearInterval(ck);const s=q[i++];t.textContent=s[0];l.textContent=s[1];if(i==4)beep(880);if(i>=q.length){clearInterval(ck);delete b.dataset.on;b.classList.add('end');beep()}};st();ck=setInterval(st,1000);
+}
+
+/* ---------- Pintar y escuchar ---------- */
+let html='',stg='',rf=0;
+function draw(keep){
+ const h=V[S.scr]();const sec=S.scr=='tel'||S.scr=='who'||S.scr=='join'||S.scr=='emb'&&L.pasa,mesa=S.scr=='mesa',cls=(sec?'sec':S.scr=='guia'?'blanco':'')+(mesa||S.scr=='guia'?' wide':'')+(Net.ok?'':' off');
+ if(document.body.className!=cls)document.body.className=cls;
+ /* en la mesa, un cambio de respuestas no debe parar un reloj en marcha ni repetir una animación */
+ const s=S.scr+'|'+(mesa?[S.M.s,S.M.g?.id,S.M.g?.r,S.M.g?.st,S.M.g?.turn,S.M.g?.rdy,S.M.fin,S.M.hist.length].join('|'):S.scr=='tel'||S.scr=='emb'?L.k+'|'+!!L.open+!!L.bando+!!L.pasa:S.scr=='guia'?gid+gp:''),same=keep&&s===stg;
+ if(same&&h===html)return after();
+ clearTimeout(hide);const y=scrollY,run=same&&app.querySelector('.clock[data-on]'),f=same&&document.activeElement?.dataset?.a;
+ if(run){const d=document.createElement('div');d.innerHTML=h;const o=app.querySelectorAll('.clock'),w=d.querySelectorAll('.clock');o.forEach((c,i)=>w[i]?.replaceWith(c));app.replaceChildren(...d.childNodes)}else{clearInterval(ck);app.innerHTML=h}
+ app.classList.toggle('quieto',!!same);html=h;stg=s;
+ if(same){scrollTo(0,y);if(f)app.querySelector(`[data-a="${f}"]`)?.focus({preventScroll:true})}else{scrollTo(0,0);const e=app.querySelector('h1,h2,.who,.quote');if(e){e.tabIndex=-1;e.focus({preventScroll:true})}}
+ if((S.scr=='tel'||S.scr=='emb')&&L.bando)hide=setTimeout(()=>{L.bando=0;draw(true)},9000);
+ after();
+}
+const after=()=>{cancelAnimationFrame(rf);if(S.scr!='guia'&&app.querySelector('.pad'))padPaint();if(S.scr=='mesa'&&S.M?.s=='play')G[S.M.g.id].after?.(S.M)};
+const hold=on=>{const M=MT();if(S.scr=='mesa'&&M?.s=='play')G[M.g.id][on?'resume':'pause']?.(M)};
+menu.addEventListener('close',()=>hold(1));
+let wl;const awake=()=>{if(!wl)try{wl=navigator.wakeLock?.request('screen');wl?.catch(()=>{wl=null})}catch{}};
+document.addEventListener('visibilitychange',()=>{wl=null;hold(!document.hidden);if(!document.hidden)awake()});
+document.addEventListener('click',e=>{awake();const b=e.target.closest('[data-a]');if(!b||b.disabled||b.closest('[inert]'))return;const[a,...x]=b.dataset.a.split(':');A[a]?.(...x.map(v=>/^-?\d+$/.test(v)?Number(v):v),b)});
+document.addEventListener('submit',e=>{e.preventDefault();enter(document.getElementById('cod').value)});
+addEventListener('hashchange',()=>{const m=/^#([a-z]{4})$/i.exec(location.hash);if(m){const c=m[1].toUpperCase();if(S.M?.code!=c)enter(c).then(()=>{if(S.scr!='who'&&S.scr!='tel')go('join')})}});
+function boot(){
+ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.scr)S={...FRESH(),...s}}catch{}
+ if(['emb','guia'].includes(S.scr))S.scr=S.M?'mesa':S.me?'tel':'home';
+ if(S.scr=='mesa'&&!S.M||['tel','who'].includes(S.scr)&&!S.me)S.scr='home';
+ const m=/^#([a-z]{4})$/i.exec(location.hash||'');
+ if(m){const c=m[1].toUpperCase();history.replaceState(null,'',location.pathname+location.search);if(S.M?.code==c){S.scr='mesa'}else if(S.me?.code==c&&S.me.ci>=0)S.scr='tel';else{S.scr='join';draw();document.getElementById('cod').value=c;return enter(c)}}
+ if(S.scr=='mesa'){const M=S.M;G[M.g?.id]?.wake?.(M);listenT()}else if(S.scr=='tel'||S.scr=='who')listenP(S.me.code);
+ draw();
+}
+
+/* ================= Los cinco juegos =================
+   Cada juego dice cómo empieza (start, enter), qué pinta la mesa (table), qué pinta cada móvil (phone), qué pasa cuando han contestado todos (done),
+   qué hace el botón de seguir (next), a cuántos se puede encerrar (max) y cómo puntúa (pts). El bando sale siempre de la partida, no del juego. */
+const GIDS=['s','c','l','q','f'],G={};
+/* Premio del infiltrado que se libra, por juego. Salen de la simulación: ver pruebas/puntos.mjs */
+const PS=3,PB=3,LV=2,QB=1,FB=3;
+const el=g=>g.el+(g.t0?Date.now()-g.t0:0);
+const others=P=>all(P.C).filter(i=>i!=P.i);
+const bars=(M,v,on=[])=>{const m=Math.max(1,...v),o=all(M).filter(i=>v[i]).sort((a,b)=>v[b]-v[a]||a-b);return o.length?`<div class="bars">${o.map(i=>`<div class="${on.includes(i)?'on':''}">${tile(M,i)}<span><b>${nm(M,i)}</b><i style="width:${Math.round(100*v[i]/m)}%"></i></span><em>${v[i]}</em></div>`).join('')}</div>`:''};
+/* Sospechas: un toque por persona y ronda. Salen en la tablet según llegan, sin decir de quién son */
+const pollAsk=M=>{const g=M.g;g.mk=g.mk||Array(N(M)).fill(0);g.rk=Array(N(M)).fill(0);ask(all(M),true)};
+const pollEv=(M,i,v)=>{const g=M.g;if(v!=='-'&&g.mk[v]!=null){g.mk[v]++;g.rk[v]++}};
+const pollT=(M,t)=>`<h3>${t}</h3><p>Tocad en el móvil a quien os huela mal. Sale aquí al momento, sin decir quién lo ha tocado.</p>${bars(M,M.g.rk)}${prog(M,'han contestado')}`;
+const pollP=(P,t)=>!need(P)?mira():P.sent!=null?mira('Apuntado','Ahora, a debatir.'):`<h2>${t}</h2><p class="big">Toca a una persona. Nadie sabrá que has sido tú.</p>${sus(P.C,{only:others(P),act:'p:send'})}${btn('p:send:-','A nadie en especial','alt')}`;
+const badgeS={badge:(M,i)=>mk(M.g.mk?.[i]),badgeT:'Los números rojos son las sospechas que se ha llevado cada uno en este juego.'};
+const visto=(P,b)=>btn('p:send:1',P.emb?'Ya está: ocultar':b);
+
+/* ---------- Garabatos: se dibujan en el móvil y salen en la tablet ---------- */
+/* Un garabato es texto: dos letras por punto en una cuadrícula de 64 x 64, y un punto entre trazos */
+const B64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+const inkD=s=>String(s).split('.').map(t=>{const p=[];for(let i=0;i+1<t.length;i+=2){const x=B64.indexOf(t[i]),y=B64.indexOf(t[i+1]);if(x>=0&&y>=0)p.push([x+.5,y+.5])}if(!p.length)return'';if(p.length==1)return`M${p[0][0]} ${p[0][1]}l.01 0`;let d=`M${p[0][0]} ${p[0][1]}`;for(let i=1;i<p.length-1;i++)d+=`Q${p[i][0]} ${p[i][1]} ${(p[i][0]+p[i+1][0])/2} ${(p[i][1]+p[i+1][1])/2}`;return d+`L${p.at(-1)[0]} ${p.at(-1)[1]}`}).join('');
+const ink=s=>`<svg class="ink" viewBox="0 0 64 64" role="img" aria-label="Garabato"><path d="${inkD(s)}" fill="none" stroke="${K}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const padPaint=()=>{const p=app.querySelector('.pad path');if(p)p.setAttribute('d',inkD(L.dr||''));const b=app.querySelector('[data-a="p:g:dib"]');if(b)b.disabled=!L.dr};
+let pen=null;
+document.addEventListener('pointerdown',e=>{const s=e.target.closest?.('.pad');if(!s||pen!=null)return;e.preventDefault();pen=e.pointerId;try{s.setPointerCapture(pen)}catch{}L.dr=(L.dr?L.dr+'.':'');penAt(s,e)});
+document.addEventListener('pointermove',e=>{if(e.pointerId!==pen)return;const s=app.querySelector('.pad');if(!s)return;e.preventDefault();const v=e.getCoalescedEvents?.();for(const q of v?.length?v:[e])penAt(s,q)},{passive:false});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{if(e.pointerId===pen)pen=null});
+function penAt(s,e){
+ const r=s.getBoundingClientRect(),c=v=>Math.max(0,Math.min(63,Math.floor(v*64))),x=c((e.clientX-r.left)/r.width),y=c((e.clientY-r.top)/r.height),d=L.dr||'';
+ if(d.length>1380)return;
+ const t=d.split('.').at(-1);if(t){const a=B64.indexOf(t.at(-2)),b=B64.indexOf(t.at(-1));if(Math.abs(a-x)+Math.abs(b-y)<2)return}
+ L.dr=d+B64[x]+B64[y];padPaint();
+}
+
+/* ================= Santo y seña ================= */
+const FMT=[
+ {t:'Con un gesto',d:'Mirad la contraseña en el móvil e id pensando el gesto.',v:'la han visto'},
+ {t:'Con un garabato',d:'Dibujadla en el móvil, tapándolo bien: hay copiones. Cuando estén todos, salen aquí a la vez.',v:'han dibujado'},
+ {t:'Con una palabra',d:'Escribid en el móvil una sola palabra que pegue con la contraseña. No vale la contraseña ni nada de su familia.',v:'han escrito'}
+];
+const drvS=C=>{const g=C.g,r=rng(g.x),fm=r.shuf([0,1,2]),pr=r.shuf([0,1,2]);return[0,1,2].map(i=>{const w=TRIOS[g.t][pr[i]],f=r.R()<.5;return{f:fm[i],good:w[f?1:0],fake:w[f?0:1]}})};
+const gal=(M,j)=>{const g=M.g,f=drvS(M)[j].f,a=g.give[j];return f&&a?`<div class="gal ${f==2?'pal':''}">${all(M).map(i=>`<div>${a[i]==null?'<em>—</em>':f==1?ink(a[i]):`<em>${esc(a[i])}</em>`}<span>${tile(M,i)}${nm(M,i)}</span></div>`).join('')}</div>`:''};
+G.s={name:'Santo y seña',corto:'Una contraseña. Los infiltrados la tienen casi igual.',tag:'Todos saben la contraseña. O eso dicen.',dur:'10 minutos',post:m=>POSTER(m),
+ pasos:[['Mirad la contraseña','Os sale en el móvil, en secreto.'],['Dadla todos a la vez','Con un gesto, con un garabato o con una palabra.'],['Señalad sospechosos','¿Quién no la tenía?']],
+ pubInf:'Tienen otra contraseña, casi igual que la buena. Y lo saben.',
+ inf:'Tu contraseña es casi la buena, pero no es. Haz algo que valga para las dos.',bue:'Tienes la buena. Demuéstralo con algo concreto y fíjate en quién va a ciegas.',
+ start:M=>({id:'s',x:seed(),t:take(S.used.s,people(TRIOS.length),1)[0],r:0,st:0,give:[null,null,null]}),
+ enter:M=>ask(all(M)),pub:g=>({id:'s',x:g.x,t:g.t,r:g.r,st:g.st}),
+ table:M=>{const g=M.g,R=drvS(M)[g.r],F=FMT[R.f],hd=top(`Ronda ${g.r+1} de 3`);
+  if(!g.st)return`${hd}<h1>${F.t}</h1><p class="big">${F.d}</p>${prog(M,F.v)}`;
+  if(g.st==1)return`${hd}<h1>A la de tres</h1><p class="big">Todos a la vez: haced el gesto de vuestra contraseña y quedaos de estatua. Vale ajustar un segundo mirando a los demás.</p><button class="clock" data-a="pose:0"><time>3</time><span>Tocad cuando estéis listos</span></button>${btn('next','Hecho: a debatir','r')}`;
+  return`${hd}${gal(M,g.r)}<h1>¿Quién no la tenía?</h1><p class="big">Preguntaos, pero sin decir la contraseña.</p>${clock(60,'Tocad para debatir un minuto')}${pollT(M,'Sospechosos de esta ronda')}${btn('next',g.r<2?'Siguiente ronda':'Al tribunal','r')}`},
+ phone:P=>{const g=P.C.g,R=drvS(P.C)[g.r],w=isInf(P)?R.fake:R.good,ver=`<p class="big">Tu contraseña</p><p class="quote">«${w}»</p><p class="sub">${isInf(P)?'Es la falsa. La buena se le parece.':'Es la buena.'}</p>`;
+  if(!g.st){
+   if(P.sent!=null)return P.L.open==2?`${ver}${btn('p:g:ver','Ocultar','alt')}`:`${mira('Hecho',R.f?'Cuando estén todos, salen en la tablet.':'Ahora, a la de tres, en la tablet.')}${btn('p:g:ver','Ver otra vez mi contraseña','alt')}`;
+   if(!P.L.open)return tapa(`Ronda ${g.r+1}. Tu contraseña está aquí.`,'Verla');
+   if(R.f==1)return`${ver}<p>Dibújala aquí con el dedo:</p><svg class="pad" viewBox="0 0 64 64" role="img" aria-label="Papel para dibujar"><path fill="none" stroke="${K}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="dos">${btn('p:g:bor','Borrar','alt')}${btn('p:g:dib','Enviar')}</div>`;
+   if(R.f==2)return`${ver}<label for="pal">Una palabra que pegue con ella:</label><input class="in" id="pal" maxlength="18" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="err" role="alert"></p>${btn('p:g:pal','Enviar')}`;
+   return`${ver}<p class="big">Piensa un gesto. Lo haréis todos a la vez.</p>${visto(P,'La tengo')}`}
+  if(g.st==1)return P.L.open?`${ver}${btn('p:g:ver','Ocultar','alt')}`:`${mira('¡Atentos!','A la de tres, todos a la vez. Mira la tablet.')}${btn('p:open','Ver otra vez mi contraseña','alt')}`;
+  return pollP(P,'¿Quién no la tenía?')},
+ pact:(P,w)=>{if(w=='ver')P.L.open=P.L.open==2||P.C.g.st==1&&P.L.open?0:2;
+  else if(w=='bor')P.L.dr='';else if(w=='dib'){if(P.L.dr)P.send(P.L.dr);return false}
+  else if(w=='pal'){const v=(document.getElementById('pal')?.value||'').trim().replace(/\s+/g,' ').slice(0,18),R=drvS(P.C)[P.C.g.r],e=document.getElementById('err'),z=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(!v){if(e)e.textContent='Escribe una palabra.';return false}if([R.good,R.fake].some(c=>z(v).includes(z(c))||z(c)==z(v))){if(e)e.textContent='Esa es la contraseña. Busca otra que pegue.';return false}P.send(v);return false}},
+ done:(M,ans)=>{const g=M.g,f=drvS(M)[g.r].f;g.give[g.r]=f?ans:null;if(f){g.st=2;pollAsk(M)}else g.st=1},
+ ev:(M,i,v)=>{if(M.g.st==2)pollEv(M,i,v)},
+ next:M=>{const g=M.g;if(g.st==1){g.st=2;return pollAsk(M)}if(g.r<2){g.r++;g.st=0;ask(all(M))}else trib(M)},
+ ...badgeS,recap:M=>`<h3>Las contraseñas eran…</h3>${drvS(M).map((R,j)=>`<p>Ronda ${j+1}: <b>«${R.good}»</b>. Los infiltrados tenían <b>«${R.fake}»</b>.</p>${gal(M,j)}`).join('')}`,
+ pts:(M,arr,A)=>share(M,arr,A,()=>PS)};
+
+/* ================= El crimen de la sobremesa ================= */
+/* De la semilla y del bando sale el detalle de cada uno: verdadero para los de la casa, de una respuesta vecina para los infiltrados */
+const drvC=C=>{const g=C.g,r=rng(g.x),n=N(C),inn=goods(C),com=bads(C),tr=g.tr,fk=tr.map(t=>(t+(r.R()<.5?1:7))%8);
+ const det=tr.map(()=>{const k=inn.length,s=Math.max(2,Math.min(4,Math.round(k*.4))),ids=r.shuf([...r.shuf([0,1,2,3]).slice(0,s),...r.shuf([4,5,6,7,8,9]).slice(0,Math.max(0,k-s))]),o=Array(n).fill(-1);inn.forEach((p,j)=>o[p]=ids[j]);return o});
+ const fake=tr.map((t,c)=>{const right=(t-fk[c]+8)%8==1,to=r.shuf(right?[7,8,9]:[4,5,6]),aw=r.shuf(right?[4,5,6]:[7,8,9]),sp=r.shuf([0,1,2,3]),o=Array(n).fill(null);com.forEach((p,j)=>o[p]=r.shuf([to[j],aw[j],sp[j]]));return o});
+ return{fk,det,fake}};
+const opn=(c,i)=>CAT[c].o[i][0];
+const lockI=s=>`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7.500 11V7.500a4.500 4.500 0 0 1 9 0${s=='ok'?'':'V11'}" fill="none" stroke="${s=='ko'?RD:K}" stroke-width="2.600" stroke-linecap="round"/><rect x="4.500" y="11" width="15" height="10.500" rx="3" fill="${s=='ok'?K:s=='ko'?RD:'none'}" stroke="${s=='ko'?RD:K}" stroke-width="2.600"/></svg>`;
+const locks=g=>`<div class="locks" role="img" aria-label="${g.res.filter(Boolean).length} candados abiertos">${g.res.map(x=>lockI(x==null?'':x?'ok':'ko')).join('')}<span>${pl(g.res.filter(Boolean).length,'abierto','abiertos')}</span></div>`;
+const keysC=(c,o={})=>`<div class="keys ${o.act?'pick':''}">${CAT[c].o.map((x,i)=>{const v=o.v?.[i];return o.act?`<button data-a="${o.act}:${i}" aria-pressed="${o.on==i}"><i>${i+1}</i>${x[0]}</button>`:`<span class="${o.ok==i?'si':''}${o.ko==i?' no':''}"><i>${i+1}</i><span>${x[0]}${v?`<small>${pl(v,'voto','votos')}</small>`:''}</span></span>`}).join('')}</div>`;
+G.c={name:'El crimen de la sobremesa',corto:'Tres candados y un detalle para cada uno.',tag:'A don Próspero lo han matado entre el postre y el café.',dur:'15 minutos',post:m=>POSTC(m),
+ pasos:[['Leed vuestro detalle','Uno cada uno, tal cual sale en el móvil.'],['Votad la llave','¿Dónde fue? ¿Con qué? ¿Quién? Un intento por candado.'],['Señalad sospechosos','¿Qué detalle no encajaba?']],
+ pubInf:'Sus detalles son de otra respuesta, parecida a la buena.',
+ inf:'Tus detalles son falsos: eliges uno de tres. El que pueda valer para varias respuestas.',bue:'Tu detalle es verdadero. Léelo tal cual y fíjate en los que no encajan.',
+ start:M=>({id:'c',x:seed(),tr:[0,1,2].map(c=>take(S.used.c[c],people(8),1)[0]),r:0,st:0,res:[null,null,null],ans:[null,null,null],kv:[null,null,null],first:[0,1,2].map(()=>any(all(M)))}),
+ enter:M=>ask(all(M)),pub:g=>({id:'c',x:g.x,tr:g.tr,r:g.r,st:g.st}),
+ table:M=>{const g=M.g,c=g.r,X=CAT[c],hd=top(`Candado ${c+1} de 3`)+locks(g);
+  if(!g.st)return`${hd}<h1>${X.q}</h1><p class="big">Leed vuestro detalle en voz alta, tal cual. Empieza <b>${nN(M,g.first[c])}</b> y seguís hacia su derecha.</p>${keysC(c)}${prog(M,'lo han leído')}`;
+  if(g.st==1)return`${hd}<h1>¿Qué llave probáis?</h1><p class="big">${X.q} Debatid y votad en el móvil. Se prueba la más votada y solo hay un intento.</p>${keysC(c)}${clock(90,'Tocad si queréis poner tiempo')}${prog(M,'han votado')}`;
+  const ok=g.res[c];return`${hd}<p class="big">Probáis con ${low(opn(c,g.ans[c]))}…</p><p class="who verdict ${ok?'':'bad'}">${ok?'¡Clic! Abierto':'Bloqueado'}</p><div class="late"><p class="big">${ok?'Ganáis unas esposas para el tribunal.':`La buena era <b>${low(opn(c,g.tr[c]))}</b>. Este candado no da esposas.`}</p>${keysC(c,{v:g.kv[c],ok:g.tr[c],ko:ok?-1:g.ans[c]})}${pollT(M,`¿Quién leyó algo que no encaja con ${low(opn(c,g.tr[c]))}?`)}${btn('next',c<2?'Siguiente candado':'Al tribunal','r')}</div>`},
+ phone:P=>{const g=P.C.g,c=g.r,X=CAT[c];
+  if(!g.st){const D=drvC(P.C),inf=isInf(P),F=X.o[D.fk[c]];
+   if(P.sent!=null)return mira('Leído','Ahora, a debatir qué llave es.');
+   if(!P.L.open)return tapa(`Candado ${c+1}. ${X.q} Tu detalle está aquí.`,'Verlo');
+   if(inf&&P.L.ch==null)return`<p class="big">${X.q}</p><h2>Elige tu detalle falso</h2><p class="big">Los tuyos son de <b>${low(F[0])}</b>. La buena es otra que se le parece.</p><div class="opts">${D.fake[c][P.i].map(d=>`<button data-a="p:g:ch:${d}">«${F[1][d]}»</button>`).join('')}</div>`;
+   const t=inf?F[1][P.L.ch]:X.o[g.tr[c]][1][D.det[c][P.i]];
+   return`<p class="big">${X.q}</p><p>${X.w}:</p><p class="quote">«${t}»</p><p class="big sub">Léelo tal cual cuando te toque. Si te lo piden, enseña esta pantalla.</p>${visto(P,'Ya lo he leído en voz alta')}`}
+  if(g.st==1)return P.sent!=null&&!P.L.edit?`${mira('Votado',opn(c,P.sent)+'.')}${btn('p:edit','Cambiar mi voto','alt')}`:`<h2>${X.q}</h2><p class="big">Vota la llave que probarías.</p>${keysC(c,{act:'p:send',on:P.sent??-1})}`;
+  return pollP(P,'¿Quién leyó algo que no encajaba?')},
+ pact:(P,w,d)=>{if(w=='ch')P.L.ch=d},
+ done:(M,ans)=>{const g=M.g,c=g.r;if(!g.st){g.st=1;return ask(all(M))}
+  const v=Array(8).fill(0);Object.values(ans).forEach(x=>v[x]!=null&&v[x]++);const m=Math.max(...v),top=people(8).filter(i=>v[i]==m);g.kv[c]=v;g.ans[c]=m?any(top):any(people(8));g.res[c]=g.ans[c]==g.tr[c];g.st=2;pollAsk(M)},
+ ev:(M,i,v)=>{if(M.g.st==2)pollEv(M,i,v)},
+ next:M=>{const g=M.g;if(g.r<2){g.r++;g.st=0;ask(all(M))}else trib(M)},
+ max:M=>Math.min(M.g.res.filter(Boolean).length,kOf(N(M))),antes:'Tantas esposas como candados habéis abierto.',
+ ...badgeS,recap:M=>`<div class="note"><b>El caso</b>${M.g.res.map((x,c)=>`${CAT[c].q} ${opn(c,M.g.tr[c])}${x?', y lo acertasteis':''}.`).join('<br>')}</div>`,
+ pts:(M,arr,A)=>share(M,arr,A,()=>PB)};
+
+/* ================= Tirar de la lengua ================= */
+const LM=[
+ {n:'Colar',s:'Decir una palabra sin que se note.',pub:'Cada infiltrado tiene que decir su palabra, en su pregunta o en una respuesta.',
+  m:'Di esta palabra, en tu pregunta o en una respuesta:',how:'Que suene a frase normal. Vale en singular o en plural.',good:'Alguien va a colar una palabra en lo que diga. Quédate con las que entren con calzador.',
+  q:'¿Qué palabras eran misión?',hint:'las que sonaron metidas con calzador',lib:'¿Quién coló su palabra?'},
+ {n:'Sonsacar',s:'Conseguir que la diga otro.',pub:'Cada infiltrado tiene que conseguir que otro diga su palabra. Si la dice él, no vale.',
+  m:'Consigue que diga esta palabra alguien que no sea infiltrado:',how:'Tienes una pregunta y una repregunta. Si la dices tú, no vale.',good:'Alguien va a intentar que digas una palabra. Contesta de verdad, pero fíjate en qué te quieren sacar.',
+  q:'¿Qué palabras querían sonsacar?',hint:'las que salieron porque alguien tiró del hilo',lib:'¿Quién tiraba del hilo?'},
+ {n:'Averiguar',s:'Enterarse de un dato de alguien.',pub:'Cada infiltrado tiene que enterarse de un dato de alguien, sin que se note cuál busca.',
+  m:'Entérate de esto de alguien que no sea infiltrado:',how:'Que no se note qué buscabas. Al final tendrás que contar la respuesta.',good:'Alguien busca un dato de otro. Fíjate en las preguntas que van a por algo concreto.',
+  q:'¿Qué datos buscaban?',hint:'los que alguien fue a buscar con su pregunta',lib:'¿Quién iba a por un dato?'}
+];
+const drvL=(C,j)=>{const g=C.g,B=(j<2?LT:LF)[g.top[j]],r=rng(g.x+j*7919),cand=r.shuf(people(B.w.length)).slice(0,12),mi=r.shuf(cand.slice()),mis=Array(N(C)).fill(-1);bads(C).forEach((s,x)=>mis[s]=mi[x]);return{B,cand,mis,ord:r.shuf(all(C))}};
+const itL=(D,j,x)=>j<2?`«${D.B.w[x]}»`:D.B.w[x];
+const misH=(P,j)=>{const D=drvL(P.C,j),m=mates(P);return isInf(P)?`<p>${LM[j].m}</p><p class="quote">${itL(D,j,D.mis[P.i])}</p><p class="big sub">${LM[j].how}</p>${m.length?note(m.length>1?'Tus compinches llevan':'Tu compinche lleva',m.map(i=>`${nm(P.C,i)}: ${itL(D,j,D.mis[i])}`).join('<br>')+'<br>Si puedes, échales un cable.'):''}`
+ :`<p>Tu misión en esta ronda:</p><p class="quote">Escucha</p><p class="big sub">${LM[j].good}</p>`};
+const paidL=(M,i)=>[0,1,2].filter(j=>M.g.ok[i+'_'+j]&&!M.g.pick[j].includes(drvL(M,j).mis[i]));
+G.l={name:'Tirar de la lengua',corto:'Preguntas con segundas y palabras coladas.',tag:'Los infiltrados hablan con segundas. ¿Sabréis con cuáles?',dur:'20 minutos',post:POSTL,
+ pasos:[['Una pregunta cada uno','A quien queráis, sobre el tema que salga.'],['Cazad las misiones','Doce candidatas: marcad las que os suenen raras.'],['Tres rondas','Colar una palabra, sonsacarla y averiguar un dato.']],
+ pubInf:'En cada ronda llevan una misión secreta y tienen que cumplirla sin que se note.',
+ inf:'En cada ronda te sale una misión. Cobras las que cumplas sin que te las cacen… si no te encierran.',bue:'Pregunta, contesta con frases y escucha: las palabras metidas con calzador son de alguien.',
+ start:M=>({id:'l',x:seed(),top:[...take(S.used.l,people(LT.length),2),take(S.used.d,people(LF.length),1)[0]],r:0,st:0,turn:0,res:[null,null,null],pick:[[],[],[]],ok:{}}),
+ enter:M=>ask(all(M)),pub:g=>({id:'l',x:g.x,top:g.top,r:g.r,st:g.st,turn:g.turn}),mx:C=>kOf(N(C)),
+ table:M=>{const g=M.g,j=g.r,X=LM[j],D=drvL(M,j),k=kOf(N(M)),hd=top(`Ronda ${j+1} de 3 · ${X.n}`);
+  if(!g.st)return`${hd}<p class="big">El tema</p><h1>${D.B.t}</h1>${note(`Los infiltrados intentan ${['colar una palabra','sonsacar una palabra','averiguar un dato'][j]}`,X.pub)}<p class="big">Mirad todos el móvil, también los que no sois infiltrados.</p>${prog(M,'lo han visto')}`;
+  if(g.st==1){const i=D.ord[g.turn],last=g.turn==N(M)-1;return`${hd}<p class="big">${D.B.t}</p><p>Pregunta ${g.turn+1} de ${N(M)}</p><div class="turno">${tile(M,i,'xl')}<p class="who">${nm(M,i)}</p></div><p class="big">pregunta a quien quiera, sobre el tema. Vale una repregunta.</p>${note('Para romper el hielo',D.B.e.map(x=>`«${x}»`).join(' · '))}${btn('force',last?'Se acabó la ronda: a cazar':'Siguiente pregunta',last?'r':'')}${last?'':lnk('x:corta','Ya vale de preguntas: a cazar')}`}
+  if(g.st==2)return`${hd}<h1>${X.q}</h1><p class="big">${k>1?`Hay ${num(k)}`:'Hay una'} entre estas doce. Marcad en el móvil ${X.hint}.</p><div class="keys">${D.cand.map((x,i)=>`<span><i>${i+1}</i>${D.B.w[x]}</span>`).join('')}</div>${prog(M,'han marcado')}`;
+  const c=g.res[j];return`${hd}<p class="big">La mesa ha marcado ${join(g.pick[j].map(x=>itL(D,j,x)))}…</p><p class="who verdict ${c?'':'bad'}">${c==k?'¡Pleno!':c?`Cazadas: ${c} de ${k}`:'Ni una'}</p><div class="late"><p class="big">${c==k?'Esas ya no cuentan para los infiltrados.':c?`No os digo ${c==1?'cuál':'cuáles'}: ${c==1?'esa ya no cuenta':'esas ya no cuentan'} para los infiltrados.`:'Ninguna de esas era misión.'}</p>${pollT(M,X.lib)}${btn('next',j<2?'Siguiente ronda':'Al tribunal','r')}</div>`},
+ phone:P=>{const g=P.C.g,j=g.r,D=drvL(P.C,j),k=kOf(N(P.C)),ver=P.L.open?`${misH(P,j)}${btn('p:g:ver','Ocultar','alt')}`:btn('p:open','Ver otra vez mi misión','alt');
+  if(!g.st)return P.sent!=null?mira('Móvil boca abajo','Te avisará cuando te toque preguntar.'):P.L.open?`<p class="big">Ronda ${j+1} · ${LM[j].n}</p>${misH(P,j)}${visto(P,'Visto')}`:tapa(`Ronda ${j+1}: ${LM[j].n.toLowerCase()}. Tu misión está aquí.`,'Verla');
+  if(g.st==1)return need(P)&&P.sent==null?`<h2>Te toca preguntar</h2><p class="big">${D.B.t}</p><p>A quien quieras. Vale una repregunta.</p>${note('Ideas',D.B.e.map(x=>`«${x}»`).join('<br>'))}${btn('p:send:1','Ya he preguntado')}${ver}`:`${mira(`Pregunta ${nN(P.C,D.ord[g.turn])}`,'Si te pregunta a ti, contesta con una frase.')}${ver}`;
+  if(g.st==2){if(P.sent!=null&&!P.L.edit)return`${mira('Marcado','A ver qué dice la mesa.')}${btn('p:edit','Cambiarlo','alt')}`;const s=P.L.sel||(P.L.sel=[]);
+   return`<h2>${LM[j].q}</h2><p class="big">Marca ${k>1?num(k):'una'}: ${LM[j].hint}.</p><div class="keys pick uno">${D.cand.map((x,i)=>`<button data-a="p:tog:${x}" aria-pressed="${s.includes(x)}"><i>${i+1}</i>${D.B.w[x]}</button>`).join('')}</div>${isInf(P)?`<div class="note"><b>Tu misión: ${itL(D,j,D.mis[P.i])}</b><button class="chip" data-a="p:g:cl" aria-pressed="${!!P.L.cl}">${P.L.cl?'Cumplida':'¿La has cumplido? Toca aquí'}</button></div>`:''}<button class="go" data-a="p:g:caza"${s.length==k?'':' disabled'}>${s.length==k?'Enviar':`Te ${k-s.length>1?'faltan':'falta'} ${num(k-s.length).replace('uno','una')}`}</button>`}
+  return pollP(P,LM[j].lib)},
+ pact:(P,w)=>{if(w=='ver')P.L.open=0;else if(w=='cl')P.L.cl=!P.L.cl;else if(w=='caza'){P.send(P.L.sel.join('.')+(P.L.cl?'+':''));return false}},
+ act:(M,w)=>{if(w=='corta'){const g=M.g;g.st=2;ask(all(M))}},
+ done:(M,ans)=>{const g=M.g,j=g.r,n=N(M),D=drvL(M,j);
+  if(!g.st){g.st=1;g.turn=0;return ask([D.ord[0]])}
+  if(g.st==1){if(g.turn<n-1){g.turn++;return ask([D.ord[g.turn]])}g.st=2;return ask(all(M))}
+  const v={};for(const[i,a]of Object.entries(ans)){const s=String(a);if(s.endsWith('+')&&role(M)[i])g.ok[i+'_'+j]=1;s.replace('+','').split('.').forEach(x=>{if(D.cand.includes(+x))v[x]=(v[x]||0)+1})}
+  const r=rng(g.x+j);g.pick[j]=r.shuf(D.cand.slice()).sort((a,b)=>(v[b]||0)-(v[a]||0)).slice(0,kOf(n)).filter(x=>v[x]);g.res[j]=g.pick[j].filter(x=>D.mis.includes(x)).length;g.st=3;pollAsk(M)},
+ ev:(M,i,v)=>{if(M.g.st==3)pollEv(M,i,v)},
+ next:M=>{const g=M.g;if(g.r<2){g.r++;g.st=0;g.turn=0;ask(all(M))}else trib(M)},
+ ...badgeS,pts:(M,arr,A)=>share(M,arr,A,i=>LV*paidL(M,i).length),
+ claims:(M,arr)=>bads(M).filter(i=>!arr.includes(i)).flatMap(i=>paidL(M,i).map(j=>({i,t:`${LM[j].n}: ${itL(drvL(M,j),j,drvL(M,j).mis[i])}`,v:LV})))};
+
+/* ================= La chuleta ================= */
+const QT=45; /* segundos para contestar cada pregunta */
+const optQ=(M,show)=>{const g=M.g,q=g.qs[g.r],Q=QQ[q.i];return`<div class="qopt">${q.o.map((x,i)=>`<div${show?` class="${x==Q[2]?'ok':'no'}"`:''}><i>${'ABC'[i]}</i><span>${Q[1][x]}${show?`<span class="tiles">${all(M).filter(p=>g.an[g.r][p]==i).map(p=>tile(M,p)).join('')}</span>`:''}</span></div>`).join('')}</div>`};
+const hitQ=(g,i)=>g.hit.filter(h=>h.includes(i)).length;
+G.q={name:'La chuleta',corto:'Un concurso con copiones.',tag:'Quien sabe demasiado, acaba encerrado.',dur:'10 minutos',post:POSTQ,
+ pasos:[['Contestad en el móvil','Seis preguntas, tres respuestas.'],['Mirad quién acierta','Sale en la tablet: cada acierto, un punto.'],['¿Y tú cómo lo sabías?','Quien sabe demasiado, al tribunal.']],
+ pubInf:'Les sale marcada la respuesta buena.',
+ inf:'La respuesta buena te sale con un puntito. No las aciertes todas: canta.',bue:'Contesta lo que sepas y pide explicaciones a quien acierte las difíciles.',
+ start:M=>{const by=(d,n)=>take(S.used.q,people(QQ.length).filter(i=>QQ[i][3]==d),n),r=rng(seed());return{id:'q',r:0,st:0,qs:[...by(0,1),...r.shuf([...by(1,3),...by(2,2)])].map(i=>({i,o:r.shuf([0,1,2])})),hit:[],an:[],el:0,t0:null}},
+ enter:M=>{M.g.el=0;M.g.t0=Date.now();ask(all(M))},pub:g=>({id:'q',r:g.r,st:g.st,qs:g.qs,hit:g.hit}),
+ pause:M=>{const g=M.g;if(g.t0){g.el=el(g);g.t0=null}},resume:M=>{const g=M.g;if(!g.st&&!g.t0){g.t0=Date.now();after()}},wake:M=>{const g=M.g;if(!g.st){g.el=0;g.t0=Date.now()}},
+ after:M=>{const b=app.querySelector('#tq'),g=M.g;if(!b||g.st)return;const s=()=>{if(!b.isConnected||MT()?.g!==g||g.st)return;const l=Math.max(0,1-el(g)/(QT*1000));b.style.transform=`scaleX(${l})`;if(!l)return A.force();rf=requestAnimationFrame(s)};rf=requestAnimationFrame(s)},
+ table:M=>{const g=M.g,q=g.qs[g.r],Q=QQ[q.i],hd=top(`Pregunta ${g.r+1} de 6`);
+  if(!g.st)return`${hd}<h1>${Q[0]}</h1>${optQ(M)}<div class="tq"><i id="tq"></i></div>${prog(M,'han contestado')}`;
+  const h=g.hit[g.r];return`${hd}<p class="big">${Q[0]}</p>${optQ(M,1)}<p class="big">${Q[4]||`La buena era «${Q[1][Q[2]]}».`}</p>${h.length?note('¿Y tú cómo lo sabías?',`Que se ${h.length>1?'expliquen':'explique'} ${join(h.map(i=>nN(M,i)))}.`,'dark'):note('Nadie lo ha acertado','Ni siquiera quien llevaba la chuleta. Qué listos.','dark')}<h3>Aciertos hasta ahora</h3>${bars(M,all(M).map(i=>hitQ(g,i)))}${btn('next',g.r<5?'Siguiente pregunta':'Al tribunal','r')}`},
+ phone:P=>{const g=P.C.g,q=g.qs[g.r],Q=QQ[q.i];
+  if(!g.st)return P.sent!=null?mira('Contestado',`«${Q[1][q.o['ABC'.indexOf(P.sent)]]}».`):`<h2 class="preg">${Q[0]}</h2><div class="qopt">${q.o.map((x,i)=>`<button data-a="p:send:${'ABC'[i]}"><i>${'ABC'[i]}</i><span>${Q[1][x]}${isInf(P)&&x==Q[2]?'<u class="pt" title="La buena"></u>':''}</span></button>`).join('')}</div>`;
+  const ok=g.hit[g.r]?.includes(P.i),t=hitQ(g,P.i);return mira(ok?'¡Bien!':'No era',`Llevas ${pl(t,'acierto','aciertos')}.`)},
+ done:(M,ans)=>{const g=M.g,q=g.qs[g.r],b='ABC'[q.o.indexOf(QQ[q.i][2])];g.an[g.r]=Object.fromEntries(Object.entries(ans).map(([i,v])=>[i,'ABC'.indexOf(v)]));g.hit[g.r]=all(M).filter(i=>ans[i]==b);g.t0=null;g.st=1},
+ next:M=>{const g=M.g;if(g.r<5){g.r++;g.st=0;g.el=0;g.t0=Date.now();ask(all(M))}else trib(M)},
+ badge:(M,i)=>mk(hitQ(M.g,i),'n'),badgeT:'Los números son los aciertos de cada uno. Quien se quede dentro los pierde todos.',
+ pts:(M,arr,A)=>all(M).map(i=>arr.includes(i)?0:hitQ(M.g,i)+(role(M)[i]?QB:A))};
+
+/* ================= En fila ================= */
+const FD=[60,50,40]; /* segundos que tarda el anillo en cada ronda */
+/* números repartidos del 1 al 100 y siempre separados por tres o más */
+const drvF=C=>{const r=rng(C.g.x),n=N(C),R=100-(n-1)*2;return[0,1,2].map(()=>{const s=new Set();while(s.size<n)s.add(1+r.ri(R));return r.shuf([...s].sort((a,b)=>a-b).map((v,i)=>v+i*2))})};
+const pendF=(M,r=M.g.r)=>all(M).filter(i=>!M.g.said[r].includes(i)&&!M.g.out[r].includes(i));
+const fallF=(g,r)=>g.ev[r].filter(e=>e.sk.length).length,invF=(g,i)=>g.ev.flat().filter(e=>e.sk.length&&(e.by==i||e.sk.includes(i))).length;
+/* El anillo no lleva marcas a propósito: hay que calcular a ojo, y así un despiste y una trampa se parecen. Sin anillo solo se ve el último número */
+const ringF=M=>{const g=M.g,C=2*Math.PI*50,p=Math.min(1,el(g)/(FD[g.r]*1000)),X=drvF(M)[g.r],s=g.said[g.r],t=s.length?Math.max(...s.map(i=>X[i])):'';
+ return`<svg viewBox="0 0 120 120" role="img" aria-label="${g.an?'Un anillo que se va llenando del 1 al 100':'El último número que se ha dicho'}"><circle cx="60" cy="60" r="50" fill="${g.an?'none':CR}" stroke="${CR}" stroke-width="16"/>${g.an?`<circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="${RD}" stroke-width="16" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-p)).toFixed(2)}" transform="rotate(-90 60 60)"/>`:''}<text x="60" y="${t===''&&!g.an?66:73}" text-anchor="middle" font-family="Alfa Slab One,Rockwell,serif" font-size="${t===''&&!g.an?15:36}" fill="${K}">${t===''&&!g.an?'Del 1 al 100':t}</text></svg>`};
+const banF=M=>{const g=M.g,X=drvF(M)[g.r],e=g.ev[g.r].at(-1);
+ if(!e)return`<div class="ev">${g.t0||!g.an?'Silencio. Quien crea que le toca, que pulse y lo diga.':'En pausa.'}</div>`;
+ if(!e.sk.length)return`<div class="ev"><b>${nm(M,e.by)}: el ${X[e.by]}</b>En orden.${g.t0||!g.an?'':' En pausa.'}</div>`;
+ return`<div class="ev bad"><b>¡${nm(M,e.by)} se ha colado con el ${X[e.by]}!</b>${e.sk.length>1?'Tenían':'Tenía'} menos ${join(e.sk.map(j=>`${nN(M,j)} (${X[j]})`))}. En esta ronda ya no ${e.sk.length>1?'hablan':'habla'}.${g.wait?' Seguimos enseguida.':''}</div>`};
+const evF=(M,r)=>{const g=M.g,X=drvF(M)[r];return g.ev[r].filter(e=>e.sk.length).map(e=>e.by<0?`Se llenó el anillo sin que hablara${e.sk.length>1?'n':''} ${join(e.sk.map(j=>`${nN(M,j)} (${X[j]})`))}.`:`${cap(nN(M,e.by))} dijo el ${X[e.by]} y se saltó ${join(e.sk.map(j=>`${aN(M,j)} (${X[j]})`))}.`)};
+const finF=M=>{const g=M.g;g.el=el(g);g.t0=null;g.wait=0;g.st=2;M.a=null};
+function sayF(M,i){
+ const g=M.g,r=g.r,X=drvF(M)[r];if(g.st!=1||!pendF(M).includes(i))return;
+ const now=el(g),low=pendF(M).filter(j=>X[j]<X[i]);g.said[r].push(i);g.out[r].push(...low);g.ev[r].push({by:i,sk:low});
+ if(low.length){if(g.an){g.el=now;g.t0=null;g.wait=Date.now()+4500}beep(300)}else beep(700,.06);
+ if(!pendF(M).length)finF(M);
+}
+G.f={name:'En fila',corto:'Del 1 al 100 y en silencio.',tag:'Del 1 al 100 y sin hablar. Con listillos en la cola.',dur:'10 minutos',post:POSTF,
+ pasos:[['Mirad vuestro número','Del 1 al 100, en el móvil.'],['Decidlos en orden','De menor a mayor, sin hablar ni haceros señas.'],['Pulsad cuando os toque','Con un anillo que se va llenando, o a ojo.']],
+ pubInf:'Tienen que provocar algún fallo: colarse o callarse para que se los salten.',
+ inf:'Líala al menos una vez: cuélate o deja que te salten, y por poco. Si no, no cobras.',bue:'Clava tu número y fíjate en quién se cuela y por cuánto.',
+ modos:['Con anillo','Sin anillo, a ojo'],
+ start:(M,m)=>({id:'f',an:m?0:1,x:seed(),r:0,st:0,rdy:0,said:[[],[],[]],out:[[],[],[]],ev:[[],[],[]],el:0,t0:null,wait:0}),
+ enter:M=>ask(all(M)),pub:g=>({id:'f',an:g.an,x:g.x,r:g.r,st:g.st,said:g.said[g.r],out:g.out[g.r],rdy:g.rdy}),
+ pause:M=>{const g=M.g;if(g.an&&g.st==1&&(g.t0||g.wait)){g.el=el(g);g.t0=null;g.wait=0;save();draw(true)}},wake:M=>{const g=M.g;if(g.an&&g.st==1){g.t0=null;g.wait=0}},
+ after:M=>{const g=M.g;if(g.st!=1||!g.an)return;const arc=app.querySelector('#arc'),C=2*Math.PI*50,D=FD[g.r]*1000;
+  const s=()=>{if(MT()?.g!==g||g.st!=1||!arc?.isConnected)return;if(g.wait&&Date.now()>=g.wait){g.wait=0;g.t0=Date.now();return up()}if(!g.t0&&!g.wait)return;const e=el(g);arc.setAttribute('stroke-dashoffset',(C*(1-Math.min(1,e/D))).toFixed(2));
+   if(e>=D){const p=pendF(M);if(p.length){g.out[g.r].push(...p);g.ev[g.r].push({by:-1,sk:p})}beep();finF(M);return upTop()}rf=requestAnimationFrame(s)};rf=requestAnimationFrame(s)},
+ table:M=>{const g=M.g,r=g.r,X=drvF(M)[r],hd=top(`Ronda ${r+1} de 3`);
+  if(!g.st)return`${hd}<h1>${(g.an?['Con calma','Más deprisa','A toda mecha']:['A ojo','Otra vez, a ojo','La última'])[r]}</h1><p class="big">Cada uno tiene en el móvil un número del 1 al 100. ${g.an?`El anillo va del 1 al 100 en ${FD[r]} segundos. Cuando creáis que ha llegado a vuestro número, pulsad y decidlo en voz alta.`:'Hay que decirlos en orden, de menor a mayor. Cuando creáis que os toca, pulsad y decidlo en voz alta.'}</p>${g.rdy?`<p class="big">Listos todos. Ni palabras ni señas.</p>${btn('x:go',g.an?'Que empiece el anillo':'¡Empezamos!','r')}`:prog(M,'han visto su número')}`;
+  if(g.st==1)return`${hd}<div class="fila"><div class="ring">${ringF(M)}</div><div>${banF(M)}${g.t0||g.wait||!g.an?'':btn('x:seguir','Seguir','r')}${all(M).filter(i=>noPh(M,i)&&pendF(M).includes(i)).map(i=>btn('x:di:'+i,`Sin móvil: ${nm(M,i)} dice su número`,'alt sm')).join('')}${sus(M,{badge:i=>g.said[r].includes(i)?mk(X[i],'n'):g.out[r].includes(i)?mk(X[i]):'',cls:i=>g.said[r].includes(i)?'done':g.out[r].includes(i)?'out':''})}${g.an&&g.t0?lnk('x:pausa','Pausa'):''}</div></div>`;
+  const f=fallF(g,r),ev=evF(M,r);return`${hd}<p class="who ${f?'bad':''}">${f?(f==1?'Un fallo':cap(num(f))+' fallos'):'¡Ni un fallo!'}</p>${ev.length?note('Lo que ha pasado',ev.join('<br>')):''}<h3>La fila, en orden</h3><ol class="rank">${all(M).sort((a,b)=>X[a]-X[b]).map(i=>{const e=g.ev[r].find(e=>e.by==i&&e.sk.length),o=g.ev[r].find(e=>e.sk.includes(i));return`<li${o||e?' class="ko"':''}><b>${X[i]}</b><span>${nm(M,i)}<small>${o?(o.by<0?'No lo dijo a tiempo':`Se le coló ${nN(M,o.by)}`):e?'Se coló':'En orden'}</small></span></li>`}).join('')}</ol>${note('¿Despiste o infiltrado?','Cada infiltrado tiene que estar metido en algún fallo. Mirad por cuánto se coló cada uno… y cuánto tardó el que se calló.','dark')}${btn('next',r<2?'Siguiente ronda':'Al tribunal','r')}`},
+ phone:P=>{const g=P.C.g,X=drvF(P.C)[g.r],x=X[P.i],m=mates(P),co=note('Recuerda',isInf(P)?(m.length?m.map(i=>`${nm(P.C,i)}: el ${X[i]}`).join('<br>')+'<br>':'')+'Líala una vez, y por poco.':'Solo tu número, en voz alta.<br>Ni palabras ni señas.');
+  if(!g.st)return P.sent!=null||g.rdy&&P.L.open?`<p class="big">Tu número</p><p class="bignum">${x}</p>${co}<p class="big sub">No lo digas todavía. Espera a que empiece la ronda.</p>`:P.L.open?`<p class="big">Ronda ${g.r+1}. Tu número</p><p class="bignum">${x}</p>${co}${visto(P,'Lo tengo')}`:tapa(`Ronda ${g.r+1}. Tu número está aquí.`,'Verlo');
+  if(g.st==1)return g.said.includes(P.i)||P.sent!=null&&!g.out.includes(P.i)?mira('Dicho',`Tu número era el ${x}.`):g.out.includes(P.i)?mira('Te han saltado',`Tenías el ${x}. En esta ronda ya no hablas.`):`<p class="bignum">${x}</p><button class="ya" data-a="p:send:1">¡Ahora!</button><p class="big sub">${g.an?'Pulsa cuando el anillo llegue a tu número':'Pulsa cuando creas que te toca'}, y dilo en voz alta.</p>${co}`;
+  return mira('Mira la tablet','A ver quién se ha colado.')},
+ act:(M,w,i)=>{const g=M.g;if(w=='go'){sound();g.st=1;g.rdy=0;g.el=0;g.wait=0;g.t0=Date.now();ask(all(M),true)}else if(w=='seguir'){g.t0=Date.now();g.wait=0}else if(w=='pausa'){G.f.pause(M);return false}else if(w=='di'){M.ans[i]=1;sayF(M,i)}},
+ done:M=>{M.g.rdy=1},ev:(M,i)=>{if(M.g.st==1)sayF(M,i)},
+ next:M=>{const g=M.g;if(g.r<2){g.r++;g.st=0;g.rdy=0;g.el=0;g.t0=null;g.wait=0;ask(all(M))}else trib(M)},
+ badge:(M,i)=>mk(invF(M.g,i)),badgeT:'Los números rojos son los fallos en los que ha estado metido cada uno.',
+ recap:M=>note('Los fallos',[0,1,2].map(r=>`Ronda ${r+1}: ${evF(M,r).join(' ')||'ni uno.'}`).join('<br>')),
+ pts:(M,arr,A)=>share(M,arr,A,i=>invF(M.g,i)?FB:0)};
+
+/* ================= Las explicaciones =================
+   Páginas cortas, como los PDF: la idea, quién sabe qué, los pasos con sus pantallas, consejos y dudas.
+   Las pantallas son las de verdad, pintadas con una partida de ejemplo. Sus palabras y preguntas no salen en los juegos, para no destripar nada. */
+TRIOS.demo=[['pingüino','pato'],['paella','fideuá'],['paraguas','sombrilla']];
+QQ.demo=['¿Cuántos días tiene un año bisiesto?',['364','365','366'],2,0,'366: el de más es el 29 de febrero.'];
+LT.demo={t:'¿Cómo sería vuestro domingo perfecto?',e:['¿A qué hora te levantarías?','¿Con quién lo pasarías?','¿Qué comerías?'],w:['siesta','sofá','paella','churros','periódico','campo','vermú','película','manta','cama','sobrinos','lluvia']};
+LF.demo={t:'La tele, el cine y la música',e:['¿Qué ves cuando no hay nadie?','¿Con qué película lloras?'],w:['¿Se duerme viendo la tele?','¿Cuál es su película favorita?','¿Sabe tocar algo?','¿Qué programa no se pierde?','¿Ve series dobladas?','¿Canta en el coche?','¿Llora con las películas?','¿A qué concierto fue?','¿Ve el fútbol?','¿Tiene tele en el cuarto?','¿Qué canción odia?','¿Ve vídeos en la cama?']};
+/* seis en la mesa: la Portera, el Cura (infiltrado), el Sargento, la Marquesa (infiltrada), el Cartero y la Abuela */
+const DM=(s,g,o)=>({code:'MESA',x:7,p:[0,1,3,4,7,10],nm:{},np:[],in:[0,1,3,4,7,10],s,g,a:null,ans:{},pts:[4,6,3,5,2,4],last:[1,3,0,3,1,1],hist:[],h0:0,clm:[],mx:2,arr:null,vt:null,fin:0,re:0,bet:null,role:[0,1,0,1,0,0],...o});
+const todos=(k=[0,1,2,3,4,5])=>({k:'a1',need:k});
+const pT=M=>`<figure class="pant t"><figcaption>En la tablet</figcaption><div inert><div class="z wide">${T[M.s](M)}</div></div></figure>`;
+const pMh=h=>`<figure class="pant m"><figcaption>En tu móvil, en secreto</figcaption><div inert class="sec"><div class="z">${h}</div></div></figure>`;
+const pM=(M,i,st={},sent=null)=>pMh(phoneHtml({C:{...JSON.parse(view(M)),role:M.role},i,L:{...st},sent}));
+const tres=(...a)=>`<ol class="tres">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`,tip=t=>`<div class="tip">${t}</div>`,pg=(h,p,x='')=>`<h1>${h}</h1>${p?`<p class="big">${p}</p>`:''}${x}`;
+const cartel=(d,t,...a)=>`<div class="poster mini">${d}</div>${pg(t,'',tres(...a))}`;
+const dudas=(...a)=>pg('Dudas que van a salir','',`<dl>${a.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`);
+const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const bien=(h,e,t,c='')=>`<div class="note ${c}"><strong>${t}</strong><b>Haz</b>${li(h)}<b>Evita</b>${li(e)}</div>`;
+const consejos=(ch,ce,ih,ie)=>pg('Cómo se juega bien','',`<div class="vs">${bien(ch,ce,'Si eres de la casa')}${bien(ih,ie,'Si eres infiltrado','dark')}</div>`);
+/* garabatos de muestra */
+const trz=(...S)=>S.map(t=>t.map(([x,y])=>B64[Math.round(x)]+B64[Math.round(y)]).join('')).join('.');
+const ov=(x,y,a,b,d=0,h=1)=>[...Array(19).keys()].map(i=>{const t=d+h*i/18*2*Math.PI;return[x+a*Math.cos(t),y+b*Math.sin(t)]});
+const pingu=(x,y,s)=>trz(ov(x,y,11*s,18*s),ov(x,y+3*s,6*s,12*s),[[x-4*s,y-11*s],[x-3.5*s,y-10.5*s]],[[x+4*s,y-11*s],[x+4.5*s,y-10.5*s]],[[x-2*s,y-8*s],[x,y-4*s],[x+2*s,y-8*s]],[[x-11*s,y-4*s],[x-16*s,y+7*s]],[[x+11*s,y-4*s],[x+16*s,y+7*s]]);
+const pato=(x,y,s)=>trz(ov(x,y+8*s,17*s,9*s),ov(x+12*s,y-7*s,7*s,7*s),[[x+19*s,y-8*s],[x+26*s,y-5*s],[x+18*s,y-3*s]],[[x-2*s,y+17*s],[x-2*s,y+24*s],[x+4*s,y+24*s]],[[x-8*s,y+5*s],[x-1*s,y+11*s],[x+6*s,y+5*s]]);
+const DIB=()=>({0:pingu(32,30,1.1),1:pato(28,30,1),2:pingu(30,32,1.25),3:trz(ov(32,26,9,12),ov(32,44,15,13),[[28,24],[29,24]],[[36,24],[37,24]],[[27,31],[32,35],[38,31]],[[26,57],[24,61]],[[38,57],[41,61]]),4:pingu(34,30,.95),5:trz(ov(32,28,10,10),ov(32,46,13,14),[[28,26],[28.6,26]],[[35,26],[35.6,26]],[[30,31],[32,34],[34,31]])});
+/* partidas de ejemplo de cada juego */
+const dS=(r,st,o={})=>({id:'s',x:111,t:'demo',r,st,give:[null,null,null],mk:[1,3,0,2,0,0],rk:[1,3,0,2,0,0],...o});
+/* qué ronda es de cada formato */
+const rS=f=>drvS({g:{x:111,t:'demo'}}).findIndex(R=>R.f==f);
+const giveS=()=>{const g=[null,null,null];g[rS(1)]=DIB();g[rS(2)]={0:'domingo',1:'marisco',2:'arroz',3:'mar',4:'limón',5:'leña'};return g};
+const dC=(r,st,o={})=>({id:'c',x:5,tr:[0,2,6],r,st,res:[null,null,null],ans:[null,null,null],kv:[null,null,null],first:[4,0,2],rk:[0,2,0,1,0,0],mk:[0,2,0,1,0,0],...o});
+const dL=(r,st,o={})=>({id:'l',x:177,top:['demo','demo','demo'],r,st,turn:2,res:[null,null,null],pick:[[],[],[]],ok:{},rk:[1,2,0,1,0,1],mk:[1,2,0,1,0,1],...o});
+const dQ=(st,o={})=>({id:'q',r:1,st,qs:[0,1,2,3,4,5].map(()=>({i:'demo',o:[0,1,2]})),hit:[[0,1,2,3,5],[1,3,4]],an:[{},{0:1,1:2,2:0,3:2,4:2,5:1}],el:0,t0:null,...o});
+const dF=(st,o={})=>({id:'f',an:1,x:348,r:0,st,rdy:0,said:[[],[],[]],out:[[],[],[]],ev:[[],[],[]],el:0,t0:1,wait:0,...o});
+/* el que tiene el número más bajo de los que quedan, y uno que se cuela */
+const enF=()=>{const X=drvF({g:{x:348},p:[0,0,0,0,0,0]})[0],o=[0,1,2,3,4,5].sort((a,b)=>X[a]-X[b]);return{X,o}};
+const fallo=()=>{const{X,o}=enF(),c=o.find((i,j)=>j&&[1,3].includes(i))??o[1],j=o.indexOf(c),an=o.slice(0,Math.max(0,j-1)),s=o.slice(Math.max(0,j-1),j);return{el:Math.min(56000,X[c]*600-3000),said:[[...an,c],[],[]],out:[s,[],[]],ev:[[...an.map(i=>({by:i,sk:[]})),{by:c,sk:s}],[],[]]}};
+
+const GUIA={
+/* ---------- La partida ---------- */
+p:[
+ ()=>cartel(ICON(120),'La idea, en tres frases','Entre vosotros hay infiltrados. Se conocen entre ellos, y los demás no saben quiénes son.','Vais saltando de un juego a otro, en el orden que queráis. Los bandos son los mismos toda la partida.','En cada juego ganáis puntos y votáis a quién encerráis. Al final se descubre todo y gana quien más tenga.'),
+ ()=>pg('Qué hace falta','',`<div class="vs">${note('Una pantalla en el centro','Una tablet, mejor tumbada o en un atril. También vale un portátil o un móvil.')}${note('Un móvil por persona','Con internet. No hay que instalar nada ni registrarse.')}${note('De 3 a 12 personas','Donde más gracia tiene es de 6 a 12.')}${note('Ni papel ni cartas','Todo sale en las pantallas. Hasta los dibujos.')}</div>${tip('¿Alguien sin móvil? También juega: contesta en la tablet cuando le toca.')}`),
+ ()=>pg('Entrar','En la tablet, «Empezar una partida». Sale un QR.',pT(DM('lobby',null,{nm:{10:'Lola',7:'Paco'}}))+'<p class="big">Cada uno apunta con la cámara del móvil, pone su nombre si quiere y elige personaje.</p>'),
+ ()=>pg('Tu bando','Cuando estéis todos, la tablet reparte. Cada uno ve el suyo en su móvil. No cambia en toda la partida.',`<div class="pares">${pM(DM('role',null,{a:todos()}),0,{open:1})}${pM(DM('role',null,{a:todos()}),1,{open:1})}</div>${tip('¿Se te ha olvidado? En tu móvil, arriba a la derecha: «Mi bando». Se oculta solo.')}`),
+ ()=>pg('Quién sabe qué','',`<div class="vs">${note('De la casa','Saben que ellos no son. De los demás, nada.')}${note('Infiltrados','Saben quiénes son todos. Y en cada juego tienen una ventaja o un encargo.','dark')}</div><table><tr><th>Sois</th><th>Infiltrados</th></tr><tr><td>De 3 a 5</td><td>Uno, que va por libre</td></tr><tr><td>De 6 a 8</td><td>Dos</td></tr><tr><td>De 9 a 12</td><td>Tres</td></tr></table>${tip('Cualquiera puede decir «yo soy de la casa». Sobre todo, los que no lo son.')}`),
+ ()=>pg('Elegís juego','En la tablet, entre todos. Hay cinco.',pT(DM('menu'))+'<p class="big">Antes de empezar, cada uno os explica sus tres pasos. Podéis repetir el que más os guste: salen palabras, preguntas y números nuevos.</p>'),
+ ()=>pg('Todos acaban en el tribunal','Debatís y cada uno vota en su móvil. Se encierra a los más votados.',`${pM(DM('trib',{...dS(2,2)},{a:todos()}),0,{sel:[1]})}${tip('Encerrar es solo para ese juego: no suma. En el siguiente, todos vuelven a la mesa.')}`),
+ ()=>pg('La tablet dice cuántos, no quiénes','Esa es la gracia: os queda la duda para el siguiente juego.',pT(DM('cut',null,{hist:[{g:'s',arr:[0,1],c:1,mx:2}],arr:[0,1],vt:[4,3,1,1,0,0]}))),
+ ()=>pg('La pizarra','Cada tribunal queda apuntado. Cruzando uno con otro, los vais acorralando.',`<figure class="pant t"><figcaption>En la tablet</figcaption><div inert><div class="z wide">${board(DM('menu',null,{hist:[{g:'s',arr:[0,1],c:1},{g:'q',arr:[0,2],c:0}]}))}</div></div></figure>${tip('<b>Fijaos.</b> En el segundo, ni la Portera ni el Sargento eran. Luego en el primero, el que era es el Cura.')}<p class="big">¡Ojo! Los infiltrados también leen la pizarra, y votan para liaros.</p>`),
+ ()=>pg('Los puntos','Solo puntúa quien se libra del tribunal.',`<div class="vs">${note('De la casa, libre','Un punto, y uno más por cada infiltrado encerrado.')}${note('Infiltrado, libre','Cobra más, porque lo tiene más difícil: lo busca toda la mesa.','dark')}</div><table><tr><th>Juego</th><th>Infiltrado que se libra</th></tr><tr><td>Santo y seña</td><td>${PS} puntos</td></tr><tr><td>El crimen de la sobremesa</td><td>${PB} puntos</td></tr><tr><td>Tirar de la lengua</td><td>${LV} por cada misión que cumpla sin que se la cacéis</td></tr><tr><td>La chuleta</td><td>Sus aciertos, y ${QB} más</td></tr><tr><td>En fila</td><td>${FB} puntos, si la ha liado</td></tr></table>${tip('En La chuleta, los de la casa también suman sus aciertos.')}<p class="big">Cada uno ve sus puntos en su móvil. La tablet los enseña al final: si no, se sabría quién es quién.</p>`),
+ ()=>pg('Bandos nuevos','Si encerráis a todos los infiltrados a la vez, se acabó el secreto. La tablet reparte bandos nuevos y los puntos siguen.',`<p class="big">También podéis pedirlo cuando queráis: en el menú, «Bandos nuevos, con los mismos puntos».</p>${tip('Viene bien si ya está claro quiénes son, o si alguien ha enseñado el móvil sin querer.')}`),
+ ()=>pg('El final','«Final de la partida», cuando os canséis. Primero, una última apuesta en el móvil: ¿quiénes eran?',`<div class="vs">${note('Si eres de la casa',`${cap(num(BA))} puntos por cada uno que aciertes.`)}${note('Si eres infiltrado',`${cap(num(BI))} puntos si no estás entre los más señalados.`,'dark')}</div><p class="big">Y entonces se descubre todo.</p>${pT(DM('fin',null,{fin:2,pts:[9,11,7,6,8,10]}))}`),
+ ()=>consejos(['Mira la pizarra antes de votar.','Pide explicaciones: el que improvisa, se lía.','Vota con un motivo: un inocente encerrado no suma.'],['Encerrar a alguien solo porque habla mucho. O porque calla.','Enseñar el móvil para demostrar nada.'],['Juega como si fueras de la casa. También al quejarte.','Votad todos al mismo inocente, pero no siempre.','Deja pasar un juego sin liarla: descoloca.'],['Mirar a tus compinches.','Defenderlos demasiado: si cae uno, caes detrás.']),
+ ()=>dudas(['¿Y quien no tiene móvil?','En la sala, tocad su personaje en la tablet. Cuando tenga que contestar sale un botón con su nombre, y los demás miran al techo.'],['¿Se me ha apagado el móvil?','Vuelve a abrir el enlace y sigues donde estabas. Con otro móvil también vale: pones el código y tocas tu personaje.'],['¿Alguien no contesta?','La tablet enseña quién falta. «Seguir sin esperar» y adelante.'],['¿Se va internet?','La app lo reintenta sola. Los puntos están guardados en la tablet.'],['¿Puede entrar alguien a mitad?','En esa partida, no. Terminadla y empezad otra con todos.'],['¿Se guarda algo?','Solo la partida en marcha y los nombres que pongáis. Al terminar se borra.'])
+],
+/* ---------- Santo y seña ---------- */
+s:[
+ ()=>cartel(POSTER(),'La idea, en tres frases','Los de la casa tenéis todos la misma contraseña. Los infiltrados tienen otra, casi igual.','La dais todos a la vez: con un gesto, con un garabato o con una palabra.','¿Quién no la tenía? Señaláis sospechosos y al final votáis.'),
+ ()=>pg('La contraseña','Sale en tu móvil, una nueva en cada ronda. Son tres.',`<div class="pares">${pM(DM('play',dS(rS(0),0),{a:todos()}),0,{open:1})}${pM(DM('play',dS(rS(0),0),{a:todos()}),1,{open:1})}</div>${tip('El infiltrado sabe que la suya es la falsa. Lo que no sabe es cuál es la buena.')}`),
+ ()=>pg('Con un gesto','La tablet cuenta tres, dos, uno. A la de ya, todos de estatua con su gesto.',`${pT(DM('play',dS(rS(0),1)))}${tip('<b>Por ejemplo.</b> Con «paraguas», lo abres y miras al cielo. Con «sombrilla»… pues casi igual. Ahí está el lío.')}`),
+ ()=>pg('Con un garabato','Lo dibujas en el móvil con el dedo. Cuando están todos, salen a la vez en la tablet.',`<div class="pares">${pMh(`<p class="big">Tu contraseña</p><p class="quote">«pingüino»</p><svg class="pad" viewBox="0 0 64 64"><path d="${inkD(DIB()[0])}" fill="none" stroke="${K}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}<figure class="pant t"><figcaption>En la tablet</figcaption><div inert><div class="z">${gal(DM('play',dS(rS(1),2,{give:giveS()})),rS(1))}</div></div></figure></div>${tip('Tápalo mientras dibujas: hay copiones.')}`),
+ ()=>pg('Con una palabra','Una sola, que pegue con la contraseña. Se escribe en el móvil y salen todas juntas.',`<figure class="pant t"><figcaption>En la tablet</figcaption><div inert><div class="z wide">${gal(DM('play',dS(rS(2),2,{give:giveS()})),rS(2))}</div></div></figure>${tip('<b>El truco.</b> «Marisco» vale para la paella y para la fideuá: no demuestra nada. «Arroz», en cambio, solo lo dice quien tiene la buena.')}`),
+ ()=>pg('Señalad sospechosos','Un toque en el móvil, en cada ronda. Nadie sabe quién ha señalado a quién.',`${pT(DM('play',dS(rS(0),2),{a:{k:'a1',need:[0,1,2,3,4,5],nc:true},ans:{0:1,1:0,2:1,3:1,4:3,5:3}}))}${tip('Mientras tanto, debatid. Se puede preguntar de todo menos la contraseña.')}`),
+ ()=>pg('El tribunal','Después de la tercera ronda, la tablet enseña las contraseñas de verdad. Repasad: ¿quién hizo algo raro?',`<figure class="pant t"><figcaption>En la tablet</figcaption><div inert><div class="z wide"><h3>Las contraseñas eran…</h3>${drvS({g:{x:111,t:'demo'}}).map((R,j)=>`<p>Ronda ${j+1}: <b>«${R.good}»</b>. Los infiltrados tenían <b>«${R.fake}»</b>.</p>`).join('')}</div></div></figure><table><tr><th>Si te libras</th><th>Sumas</th></tr><tr><td>De la casa</td><td>1, y 1 más por cada infiltrado encerrado</td></tr><tr><td>Infiltrado</td><td>${PS}</td></tr></table>`),
+ ()=>consejos(['Sé concreto: algo que solo valga para tu contraseña.','Fíjate en quién duda, copia o se queda en lo general.'],['Lo general: pareces infiltrado.','Ponérselo tan fácil a los infiltrados que adivinen la buena.'],['Haz algo que valga para tu contraseña y para otra parecida.','Mira a los demás y ajusta sobre la marcha.'],['Los detalles de tu palabra: te delatan.','Ser el último en moverte.']),
+ ()=>dudas(['¿Puedo cambiar el gesto?','Un segundo, mirando a los demás. Después, quieto.'],['¿Puedo decir la contraseña en el debate?','No, hasta que la enseñe la tablet.'],['¿Vale una palabra de la misma familia?','No. La app no deja escribir la contraseña; lo demás, a criterio de la mesa.'],['¿Y si no sé dibujar?','Mejor. Así hay más dudas.'])
+],
+/* ---------- El crimen ---------- */
+c:[
+ ()=>cartel(POSTC(),'La idea, en tres frases','Hay tres candados: dónde fue, con qué y quién. Cada uno tiene ocho llaves y solo abre una.','Cada uno lee un detalle de la respuesta. Los de los infiltrados son de otra respuesta, parecida a la buena.','Votáis una llave. Si abre, ganáis unas esposas para el tribunal.'),
+ ()=>pg('1. Leed vuestro detalle','Sale en el móvil y se lee tal cual, en voz alta y por turnos.',`${pT(DM('play',dC(0,0),{a:todos(),ans:{4:1,5:1}}))}${pM(DM('play',dC(0,0),{a:todos()}),0,{open:1})}`),
+ ()=>pg('Si eres infiltrado, eliges','Te salen tres detalles de otra respuesta. Te quedas con uno, y desde ahí tu pantalla es igual que la de los demás.',`${pM(DM('play',dC(0,0),{a:todos()}),1,{open:1})}${tip('El mejor es el que podría valer para varias llaves.')}`),
+ ()=>pg('2. Atad cabos','Un detalle solo no dice mucho. Dos o tres juntos, sí.',`<div class="vs">${note('Suenan a bodega','«Olía a corcho.»<br>«Había madera con aros de hierro.»<br>«Se bajaba para llegar.»')}${note('¿Y este?','«Había sacos en el suelo.»<br>Más bien parece la despensa.','dark')}</div><p class="big">O quien lo ha leído es un infiltrado… o sois vosotros los que vais mal.</p>${tip('Las llaves están en corro: cada una se parece a la de antes y a la de después. Ahí se esconden los infiltrados.')}`),
+ ()=>pg('3. Votad una llave','En el móvil. Se prueba la más votada y solo hay un intento.',pM(DM('play',dC(0,1),{a:todos()}),0,{edit:1},0)),
+ ()=>pg('4. El candado contesta','Ya sabéis la respuesta buena. ¿Qué detalle no encajaba?',`${pT(DM('play',dC(0,2,{res:[true,null,null],ans:[0,null,null],kv:[[4,2,0,0,0,0,0,0],null,null]}),{a:{k:'a1',need:[0,1,2,3,4,5],nc:true},ans:{0:1,2:1,4:3}}))}${tip('Señala en el móvil a quien lo leyó. Sale al momento en la tablet.')}`),
+ ()=>pg('Las esposas','Cada candado abierto os da unas. En el tribunal podéis encerrar a tantos como esposas tengáis.',`<div class="vs">${note('Tres abiertos','Tres esposas. Si sois menos de nueve, dos: no hay más infiltrados.')}${note('Ninguno abierto','Sin esposas no hay detenidos: los infiltrados se libran todos.','dark')}</div><table><tr><th>Si te libras</th><th>Sumas</th></tr><tr><td>De la casa</td><td>1, y 1 más por cada infiltrado encerrado</td></tr><tr><td>Infiltrado</td><td>${PB}</td></tr></table>`),
+ ()=>consejos(['Lee tu detalle tal cual, sin adornos.','Quédate con quién ha leído cada cosa.'],['Fiarte de un detalle solo porque lo defienden con aplomo.','Votar una llave por llevar la contraria.'],['Elige el detalle que valga para varias respuestas.','Defiéndelo con naturalidad: tú solo lees lo que pone.','Siembra dudas sobre el detalle de otro.'],['Los detalles muy concretos: te delatan.','Empeñarte en una llave.']),
+ ()=>dudas(['¿Puedo contarlo con mis palabras?','No. Se lee tal cual. Si alguien duda, puede pedirte que enseñes la pantalla.'],['¿Y si hay empate entre dos llaves?','Lo decide la suerte.'],['¿Me puede tocar un detalle que no ayude nada?','Algunos valen para dos respuestas vecinas. Por eso hay que juntarlos.'])
+],
+/* ---------- Tirar de la lengua ---------- */
+l:[
+ ()=>cartel(POSTL(),'La idea, en tres frases','La tablet pone un tema y cada uno hace una pregunta a quien quiera. Son tres rondas.','En cada una, los infiltrados llevan una misión secreta: colar una palabra, sonsacarla o averiguar un dato.','Al acabar la ronda salen doce candidatas. Marcáis las que creáis que eran misión.'),
+ ()=>pg('Ronda 1: colar','El infiltrado tiene que decir su palabra sin que se note.',`${pM(DM('play',dL(0,0),{a:todos()}),1,{open:1})}${tip('<b>Por ejemplo.</b> El tema es el domingo perfecto y la palabra, «manta». «Yo, sofá, manta y que no me llame nadie». Colada.')}`),
+ ()=>pg('Ronda 2: sonsacar','Ahora la palabra la tiene que decir otro. Alguien que no sea infiltrado.',tip('<b>Por ejemplo.</b> La palabra es «churros». «¿Y tú qué desayunas un domingo de los buenos?». Si te contestan «churros», misión cumplida.')+'<p class="big">Hay una pregunta y una repregunta. Si la dice el propio infiltrado, no vale.</p>'),
+ ()=>pg('Ronda 3: averiguar','Enterarse de un dato de alguien, sin que se note cuál.',tip('<b>Por ejemplo.</b> Quieres saber si alguien se duerme viendo la tele. «¿Cuál es la última película que viste entera?». Ahí suele salir solo.')+'<p class="big">Al final de la partida, el infiltrado tendrá que contar qué averiguó.</p>'),
+ ()=>pg('Los turnos','La tablet dice a quién le toca. En su móvil salen ideas, por si se queda en blanco.',`${pT(DM('play',dL(0,1),{a:todos([2])}))}${tip('Se contesta con una frase. Un sí o un no, no valen.')}`),
+ ()=>pg('La caza','Entre estas doce están las misiones. Marca tantas como infiltrados hay.',`${pM(DM('play',dL(0,2),{a:todos()}),1,{sel:[1],cl:1})}<p class="big">Si eres infiltrado, di aquí si has cumplido la tuya.</p>`),
+ ()=>pg('La tablet dice cuántas, no cuáles','Las cazadas ya no cuentan para los infiltrados.',pT(DM('play',dL(0,3,(()=>{const D=drvL({g:{x:177,top:['demo','demo','demo']},role:[0,1,0,1,0,0],p:[0,1,3,4,7,10]},0);return{pick:[[D.mis[1],D.cand.find(x=>!D.mis.includes(x))],[],[]],res:[1,null,null]}})()),{a:{k:'a1',need:[0,1,2,3,4,5],nc:true},ans:{0:1,2:1,4:3}}))),
+ ()=>pg('El informe','Las misiones cumplidas se descubren al final de la partida.',`<p class="big">Cada infiltrado cuenta cómo lo hizo. Si la mesa no se lo cree, se toca y se quitan los puntos.</p><table><tr><th>Si te libras</th><th>Sumas</th></tr><tr><td>De la casa</td><td>1, y 1 más por cada infiltrado encerrado</td></tr><tr><td>Infiltrado</td><td>${LV} por cada misión cumplida y sin cazar</td></tr></table>`),
+ ()=>consejos(['Pregunta a quien menos haya hablado.','Quédate con las palabras que entran con calzador.','Contesta de verdad, pero sin regalar palabras.'],['Contestar con un sí o un no.','Señalar sin motivo.'],['Mete tu palabra en una frase que dirías de todos modos.','Da pie a tus compinches: ves también sus misiones.','Más vale una misión limpia que tres forzadas.'],['Forzar la palabra: si suena rara, la cazan.','Mirar a tus compinches cuando les sale bien.']),
+ ()=>dudas(['¿Vale la palabra en plural?','Sí: en singular o en plural.'],['¿Puedo preguntar dos veces al mismo?','Vale una repregunta. Después, turno del siguiente.'],['¿Se hace muy largo?','En la tablet, «Ya vale de preguntas: a cazar», y se corta la ronda.'],['¿Hay que contestar la verdad?','Sí. Y si algo no quieres contarlo, dilo y que pregunten otra cosa.'])
+],
+/* ---------- La chuleta ---------- */
+q:[
+ ()=>cartel(POSTQ(),'La idea, en tres frases','Son seis preguntas con tres respuestas. Cada uno contesta en su móvil y cada acierto es un punto.','A los infiltrados les sale marcada la respuesta buena.','Quien sabe demasiado acaba en el tribunal. Y el que se queda dentro pierde todos sus aciertos.'),
+ ()=>pg('Contestáis todos a la vez',`Tenéis ${QT} segundos. Si acabáis antes, sigue sola.`,`${pT(DM('play',dQ(0),{a:todos(),ans:{0:'B',3:'C',5:'A'}}))}${tip('Sin hablar hasta que salga la respuesta. Después, lo que queráis.')}`),
+ ()=>pg('El puntito','Las dos pantallas son iguales. Casi.',`<div class="pares">${pM(DM('play',dQ(0),{a:todos()}),0)}${pM(DM('play',dQ(0),{a:todos()}),1)}</div>${tip('El segundo es el de un infiltrado: la buena lleva un puntito al lado.')}`),
+ ()=>pg('¿Y tú cómo lo sabías?','La tablet enseña qué ha contestado cada uno y quién acierta.',`${pT(DM('play',dQ(1)))}${tip('Que se expliquen los que aciertan las difíciles. «Lo vi en un documental» también vale… si cuela.')}`),
+ ()=>pg('El tribunal','Al final, los números son los aciertos de cada uno.',`<div class="vs">${note('De la casa, libre','Sus aciertos, y uno más por cada infiltrado encerrado.')}${note('Infiltrado, libre',`Sus aciertos, y ${QB==1?'uno':num(QB)} más por librarse.`,'dark')}</div><p class="big">Acertar da puntos. Acertar demasiado da que pensar: quien se quede dentro los pierde todos.</p>`),
+ ()=>consejos(['Contesta lo que sepas: cada acierto cuenta.','Si sabes mucho, explícalo bien. Te va la libertad en ello.'],['Encerrar a alguien solo porque sabe.','Contestar lo mismo que el de al lado.'],['Falla alguna a propósito: nadie lo sabe todo.','Ten a mano una excusa.'],['Contestar demasiado deprisa.','Acertar todas las difíciles.']),
+ ()=>dudas(['¿Y si no me da tiempo?','Esa no puntúa, y a la siguiente.'],['¿Se puede cambiar la respuesta?','No: la primera es la que vale.'],['¿Se repiten preguntas?','No, hasta que hayan salido todas.'])
+],
+/* ---------- En fila ---------- */
+f:[
+ ()=>cartel(POSTF(),'La idea, en tres frases','Cada uno tiene un número secreto del 1 al 100. Hay que decirlos en orden, de menor a mayor, sin hablar ni hacer señas.','Cuando creas que te toca, pulsas en tu móvil y lo dices en voz alta. Si quedaba alguien con uno más bajo, te has colado.','Los infiltrados tienen que provocar algún fallo sin que se note.'),
+ ()=>pg('Con anillo o sin anillo','Lo elegís al empezar.',`<div class="vs">${note('Con anillo','En la tablet se va llenando un anillo que va del 1 al 100. No lleva marcas: hay que calcular a ojo.')}${note('Sin anillo','A ojo del todo. Cada uno dice el suyo cuando le parece.')}</div>${pT(DM('play',dF(1,{el:27000,t0:null,wait:1,...(()=>{const{o}=enF(),s=o.slice(0,2);return{said:[s,[],[]],ev:[s.map(i=>({by:i,sk:[]})),[],[]]}})()})))}`),
+ ()=>pg('Pulsa cuando te toque','Un botón grande y tu número. Púlsalo y dilo en voz alta.',pM(DM('play',dF(1),{a:{k:'a1',need:[0,1,2,3,4,5],nc:true}}),0)),
+ ()=>pg('Si te cuelas, se nota','La tablet lo dice al momento. A quien te has saltado ya no le toca hablar en esa ronda.',pT(DM('play',dF(1,{t0:null,wait:1,...fallo()})))),
+ ()=>pg('¿Despiste o infiltrado?','Al acabar la ronda sale la fila entera, en orden.',`${pT(DM('play',dF(2,{...fallo(),t0:null})))}${tip('Mirad por cuánto se coló cada uno. Y a quién se saltaron: a veces el infiltrado no es el que se cuela, sino el que se calló.')}`),
+ ()=>pg('Si eres infiltrado','Ves también los números de tus compinches.',`${pM(DM('play',dF(0),{a:todos()}),1,{open:1})}<p class="big">Para cobrar tienes que estar metido en algún fallo: colarte tú o dejar que te salten. Con uno en toda la partida basta.</p>${tip('Si te saltas a un compinche, el fallo vale para los dos.')}<table><tr><th>Si te libras</th><th>Sumas</th></tr><tr><td>De la casa</td><td>1, y 1 más por cada infiltrado encerrado</td></tr><tr><td>Infiltrado</td><td>${FB}, si ha estado en algún fallo</td></tr></table>`),
+ ()=>consejos(['Di tu número cuando toque: ni antes ni después.','Fíjate en quién la lía, y por cuánto.'],['Despistarte: cada fallo tuyo es una coartada para otro.','Hablar o hacer señas.'],['Líala una vez, y por poco.','Después, clava tu número como el que más.'],['Repetir mucho: dos fallos ya no son casualidad.','Colarte por veinte números: eso no cuela.']),
+ ()=>dudas(['¿Se puede mirar a los demás?','Mirar, sí. Señas, no.'],['¿Y si dos pulsan casi a la vez?','Vale el que llega antes.'],['¿Y si se llena el anillo y falta gente?','Se los cuenta como saltados.'],['¿Puedo pararlo?','«Pausa», debajo de los nombres. También se para al abrir el menú.'])
+]};
+
+boot();
+})();
+if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

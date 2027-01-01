@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "salas": {
+      "$sala": {
+        ".read": true,
+        ".write": "$sala.matches(/^[A-Z][A-Z][A-Z][A-Z]$/)",
+        ".validate": "newData.hasChildren(['t', 'v'])",
+        "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "v": { ".validate": "newData.isString() && newData.val().length <= 3000" },
+        "j": {
+          "$i": { ".validate": "$i.matches(/^[0-9][0-9]?$/) && newData.isString() && newData.val().length <= 40" }
+        },
+        "r": {
+          "$k": {
+            ".validate": "$k.matches(/^[a-z][0-9]?[0-9]?[0-9]?$/)",
+            "$i": { ".validate": "$i.matches(/^[0-9][0-9]?$/) && (newData.isNumber() || (newData.isString() && newData.val().length <= 1500))" }
+          }
+        },
+        "$otro": { ".validate": false }
+      }
+    }
+  }
+}
