@@ -480,7 +480,7 @@ const chips=(C,a,c='')=>`<div class="chips">${a.map(i=>`<span class="pj ${c}">${
 const note=(b,t,c='')=>`<div class="note ${c}"><b>${b}</b>${t}</div>`;
 const steps=a=>`<ol class="pasos">${a.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('')}</ol>`;
 const qrsvg=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:3,scalable:true}).replace('<svg ','<svg role="img" aria-label="Código QR para entrar con el móvil" ')}catch{return''}};
-const link=code=>location.href.split('#')[0].replace(/index\.html$/,'')+'#'+code;
+const link=code=>location.origin+location.pathname.replace(/index\.html$/,'')+'#'+code;
 
 /* ---------- La mesa: preguntar a los móviles y recoger respuestas ---------- */
 const MT=()=>S.M;
